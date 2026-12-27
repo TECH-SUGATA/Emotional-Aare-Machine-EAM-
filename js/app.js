@@ -66,26 +66,15 @@ resizeBg();window.addEventListener('resize',resizeBg);
 const MODELS_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
 let detLoop=null,vidEl,canEl;
 
-async function loadFaceModels(){
-  setProgress(10,'Loading face detection…');
-  try{
-    await faceapi.nets.tinyFaceDetector.loadFromUri(MODELS_URL);
-    setProgress(60,'Loading expression model…');
-    await faceapi.nets.faceExpressionNet.loadFromUri(MODELS_URL);
-    setProgress(95,'Almost ready…');S.faceLoaded=true;
-    await sleep(500);setProgress(100,'EAM Mirror ready! ✓');
-    await sleep(400);document.getElementById('model-overlay').classList.add('hidden');
-  }catch(e){
-    S.faceLoaded=false;setProgress(100,'Starting in demo mode…');
-    await sleep(700);document.getElementById('model-overlay').classList.add('hidden');
-  }
+/* Models download the first time the camera is used, so the app opens at once. */
+let faceLoading=null;
+function loadFaceModels(){
+  faceLoading ||= (async()=>{
+    await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(MODELS_URL),faceapi.nets.faceExpressionNet.loadFromUri(MODELS_URL)]);
+    S.faceLoaded=true;
+  })().catch(e=>{faceLoading=null;throw e;});
+  return faceLoading;
 }
-function setProgress(p,l){
-  const b=document.getElementById('model-prog'),lb=document.getElementById('model-lbl');
-  if(b)b.style.width=p+'%';if(lb)lb.textContent=l;
-}
-function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
-
 async function toggleCamera(){S.cameraOn?stopCam():await startCam()}
 async function startCam(){
   try{
@@ -97,7 +86,9 @@ async function startCam(){
     const btn=document.getElementById('cam-toggle-btn');
     if(btn){btn.innerHTML='<span class="ms">videocam_off</span>Stop Camera';btn.classList.add('on');}
     setText('scan-status','Camera Active');
-    if(S.faceLoaded)startDetLoop();else{toast('Camera on — tap Analyze for demo');setText('scan-status','Demo mode');}
+    setText('scan-status','Loading face model…');
+    loadFaceModels().then(()=>{if(S.cameraOn){setText('scan-status','Looking for your face…');startDetLoop();}})
+      .catch(()=>{setText('scan-status','Face model unavailable');toast('Could not load the face model. Check your internet.');});
   }catch(e){toast('Camera denied — demo mode active');document.getElementById('scan-orb-fallback').style.display='flex';runDemo();}
 }
 function stopCam(){
@@ -367,8 +358,8 @@ function navigate(pageId){
   // Bottom nav
   if(NAV_PAGES.includes(pageId)){
     document.getElementById('bottom-nav').classList.add('visible');
-    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-    const ni=document.getElementById('ni-'+pageId);if(ni)ni.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n=>{n.classList.remove('active');n.removeAttribute('aria-current');});
+    const ni=document.getElementById('ni-'+pageId);if(ni){ni.classList.add('active');ni.setAttribute('aria-current','page');}
   }else{document.getElementById('bottom-nav').classList.remove('visible');}
   // Stagger reset
   const sg=next.querySelector('.stg');
@@ -433,8 +424,6 @@ function rip(e,btn){const r=document.createElement('span');r.className='ripple';
 let toastT;
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2800);}
 
-/* ── INIT ── */
-loadFaceModels().catch(()=>document.getElementById('model-overlay').classList.add('hidden'));
 
 /* Keep the older screens in step with the saved language settings. */
 function applyAppLanguages(s){

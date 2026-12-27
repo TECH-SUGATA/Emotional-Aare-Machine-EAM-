@@ -7,7 +7,7 @@
   --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);--border3:rgba(255,255,255,0.24);
   --cyan:#00e5ff;--magenta:#ff2d78;--violet:#bf5fff;--amber:#ffb347;--green:#00f5a0;
   --cyanr:0,229,255;--magentar:255,45,120;--violetr:191,95,255;
-  --text:#f0f4ff;--text2:#8892aa;--text3:#4a5570;
+  --text:#f0f4ff;--text2:#a7b0c8;--text3:#7e89a8;
   --font-d:'Outfit',sans-serif;--font-b:'Plus Jakarta Sans',sans-serif;
   --r:16px;--r2:24px;--r3:40px;
   --ok:#00f5a0;--warn:#ffb347;--err:#ff2d78;
@@ -116,16 +116,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height
 .nav-center-btn{width:54px;height:54px;border-radius:50%;margin-top:-20px;background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 0 30px rgba(0,229,255,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#000;font-size:26px;transition:all .3s;border:3px solid var(--bg)}
 .nav-center-btn:hover{transform:scale(1.1);box-shadow:0 0 50px rgba(0,229,255,.5)}
 .nav-center-btn:active{transform:scale(.94)}
-
-/* ══════════════════════════════
-   MODEL LOADING OVERLAY
-══════════════════════════════ */
-#model-overlay{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s}
-#model-overlay.hidden{opacity:0;pointer-events:none}
-.load-orb{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--cyan) 0%,var(--violet) 50%,var(--magenta) 100%);box-shadow:0 0 60px rgba(0,229,255,.4),0 0 120px rgba(191,95,255,.2);animation:orb-breathe 3s ease-in-out infinite}
-.model-prog-wrap{width:220px;height:4px;border-radius:99px;background:var(--border);overflow:hidden}
-.model-prog{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .4s}
-.model-lbl{font-family:var(--font-d);font-size:13px;color:var(--text2)}
 
 /* ══════════════════════════════
    SCANNER
@@ -345,3 +335,16 @@ fieldset.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{animation:none!important;transition:none!important}
 .reduce-motion .stg>*{opacity:1}
 .reduce-motion #bg-canvas{display:none}
+
+/* ══════════════════════════════
+   ACCESSIBILITY AND STATES
+══════════════════════════════ */
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.page-title-focus:focus{outline:none}
+.nav-item{background:none;border:0;font-family:inherit}
+button.icon-btn{font-family:inherit}
+.btn:disabled{opacity:.6;cursor:wait}
+#toast{white-space:normal;width:max-content;max-width:min(360px,90vw);text-align:center}
+#offline-bar{position:fixed;left:12px;right:12px;bottom:92px;z-index:200;background:var(--bg3);border:1px solid var(--amber);color:var(--text);border-radius:14px;padding:10px 14px;font-size:13px;text-align:center}
+.error-box{text-align:center;padding:22px 16px;color:var(--text2);font-size:14px;line-height:1.6}
+.error-box .btn{width:auto;margin-top:12px}

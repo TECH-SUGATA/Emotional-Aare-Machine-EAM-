@@ -15,15 +15,6 @@
 </head>
 <body>
 
-<!-- Loading -->
-<div id="model-overlay">
-  <div class="load-orb"></div>
-  <div style="font-family:var(--font-d);font-size:24px;font-weight:800;letter-spacing:-.03em">EAM Mirror</div>
-  <div style="font-family:var(--font-d);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-top:-8px">Gemini AI · YouTube · Free</div>
-  <div class="model-lbl" id="model-lbl">Loading face detection…</div>
-  <div class="model-prog-wrap"><div class="model-prog" id="model-prog"></div></div>
-</div>
-
 <canvas id="bg-canvas"></canvas>
 <div id="yt-iframe-container"></div>
 
@@ -228,30 +219,21 @@
 </div>
 
 <!-- Bottom Nav -->
-<nav id="bottom-nav">
+<nav id="bottom-nav" aria-label="Main">
   <div class="nav-items">
-    <div class="nav-item" id="ni-scanner" onclick="navigate('scanner')">
-      <div class="ni-bar-top"></div><span class="ms">home</span><span class="nav-label">Home</span>
-    </div>
-    <div class="nav-item" id="ni-music" onclick="navigate('music')">
-      <div class="nav-center-btn"><span class="ms mf">music_note</span></div>
-      <span class="nav-label" style="margin-top:4px">Music</span>
-    </div>
-    <div class="nav-item" id="ni-chat" onclick="navigate('chat')">
-      <span class="ms">smart_toy</span><span class="nav-label">Gemini</span>
-    </div>
-    <div class="nav-item" id="ni-journal" onclick="navigate('journal')">
-      <span class="ms">book_2</span><span class="nav-label">Journal</span>
-    </div>
-    <div class="nav-item" id="ni-profile" onclick="navigate('profile')">
-      <span class="ms">person</span><span class="nav-label">Profile</span>
-    </div>
+    <button class="nav-item" id="ni-scanner" onclick="navigate('scanner')"><span class="ms" aria-hidden="true">home</span><span class="nav-label">Home</span></button>
+    <button class="nav-item" id="ni-chat" onclick="navigate('chat')"><span class="ms" aria-hidden="true">forum</span><span class="nav-label">Chat</span></button>
+    <button class="nav-item" id="ni-music" onclick="navigate('music')"><span class="nav-center-btn"><span class="ms mf" aria-hidden="true">music_note</span></span><span class="nav-label">Music</span></button>
+    <button class="nav-item" id="ni-journal" onclick="navigate('journal')"><span class="ms" aria-hidden="true">book_2</span><span class="nav-label">Journal</span></button>
+    <button class="nav-item" id="ni-profile" onclick="navigate('profile')"><span class="ms" aria-hidden="true">person</span><span class="nav-label">Profile</span></button>
   </div>
 </nav>
 
 </div><!-- .app -->
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="offline-bar" role="status" hidden>You are offline. Saved data still works; chat and music need internet.</div>
 <script src="js/app.js"></script>
+<script type="module" src="js/a11y.js"></script>
 <script type="module" src="js/views/profile.js"></script>
 <script type="module" src="js/views/welcome.js"></script>
 </body>
