@@ -16,10 +16,17 @@ const el = screen('music', `${header('Your soundtrack')}
       <p class="now-title" id="now-title">Nothing playing</p>
       <p class="now-artist" id="now-artist"></p>
       <div class="controls">
+        <button class="ctrl-btn" id="btn-shuffle" aria-label="Shuffle" aria-pressed="false">${icon('shuffle')}</button>
         <button class="ctrl-btn" id="btn-prev" aria-label="Previous">${icon('skip_previous', true)}</button>
         <button class="ctrl-btn play" id="btn-play" aria-label="Play">${icon('play_arrow', true)}</button>
         <button class="ctrl-btn" id="btn-next" aria-label="Next">${icon('skip_next', true)}</button>
+        <button class="ctrl-btn" id="btn-repeat" aria-label="Repeat song" aria-pressed="false">${icon('repeat_one')}</button>
       </div>
+    </div>
+
+    <div class="seg" role="tablist" id="music-tabs">
+      <button class="chip on" role="tab" aria-selected="true" data-tab="main">For you</button>
+      <button class="chip" role="tab" aria-selected="false" data-tab="queue">Queue</button>
     </div>
 
     <div id="music-main">
@@ -31,6 +38,7 @@ const el = screen('music', `${header('Your soundtrack')}
       <div class="list-head"><span id="list-label" role="status"></span><button class="text-btn" id="refresh">${icon('refresh')}New picks</button></div>
       <div id="songs"></div>
     </div>
+    <div id="music-queue" hidden></div>
   </div>`);
 
 const CACHE_MS = 6 * 60 * 60 * 1000;
@@ -47,9 +55,25 @@ export const trackRow = (t, actions = '') => `
     </button>${actions}
   </li>`;
 
+const action = (name, label, ic, filled, extra = '') =>
+  `<button class="ctrl-btn small" data-${name} aria-label="${esc(label)}"${extra}>${icon(ic, filled)}</button>`;
+const rowButtons = t => action('queue', `Add ${t.title} to queue`, 'playlist_add');
+
+function renderQueue() {
+  const { queue, index } = player.state;
+  $('#music-queue', el).innerHTML = queue.length
+    ? `<ul class="tracks">${queue.map((t, i) => trackRow(t, i === index ? '' : action('remove', `Remove ${t.title} from queue`, 'close'))).join('')}</ul>`
+    : '<p class="error-box">The queue is empty. Play a song or add one with the list button.</p>';
+}
+
+function showTab(name) {
+  $$('#music-tabs .chip', el).forEach(b => { b.classList.toggle('on', b.dataset.tab === name); b.setAttribute('aria-selected', b.dataset.tab === name); });
+  $$('[id^="music-"][id$="main"],#music-queue,#music-favs,#music-history', el).forEach(p => { p.hidden = p.id !== 'music-' + name; });
+}
+
 function renderSongs() {
   $('#songs', el).innerHTML = songs.length
-    ? `<ul class="tracks">${songs.map(t => trackRow(t)).join('')}</ul>`
+    ? `<ul class="tracks">${songs.map(t => trackRow(t, rowButtons(t))).join('')}</ul>`
     : '<p class="error-box">No songs found for this choice. Try another mood or language.</p>';
 }
 
@@ -94,11 +118,26 @@ function renderNow() {
   btn.innerHTML = icon(playing ? 'pause' : 'play_arrow', true);
   btn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $$('.track-item', el).forEach(row => row.classList.toggle('active', row.dataset.id === t?.videoId));
+  for (const mode of ['shuffle', 'repeat']) {
+    const b = $('#btn-' + mode, el);
+    b.classList.toggle('on', player.state[mode]);
+    b.setAttribute('aria-pressed', player.state[mode]);
+  }
+  renderQueue();
 }
 
 $('#btn-play', el).addEventListener('click', () => (player.current() ? player.toggle() : songs.length && player.play(songs, 0)));
 $('#btn-next', el).addEventListener('click', () => player.next());
 $('#btn-prev', el).addEventListener('click', () => player.prev());
+$('#btn-shuffle', el).addEventListener('click', () => player.setMode('shuffle', !player.state.shuffle));
+$('#btn-repeat', el).addEventListener('click', () => player.setMode('repeat', !player.state.repeat));
+$$('#music-tabs .chip', el).forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$('#music-queue', el).addEventListener('click', e => {
+  const id = e.target.closest('[data-id]')?.dataset.id;
+  const i = player.state.queue.findIndex(t => t.videoId === id);
+  if (e.target.closest('[data-remove]')) player.removeAt(i);
+  else if (e.target.closest('[data-play]')) player.jump(i);
+});
 $('#refresh', el).addEventListener('click', () => load(true));
 $('#music-lang', el).addEventListener('change', e => { saveSettings({ musicLang: e.target.value }); load(); });
 $$('.mood-pick .chip', el).forEach(b => b.addEventListener('click', () => {
@@ -107,8 +146,10 @@ $$('.mood-pick .chip', el).forEach(b => b.addEventListener('click', () => {
   load();
 }));
 $('#songs', el).addEventListener('click', e => {
-  const id = e.target.closest('[data-play]') && e.target.closest('[data-id]').dataset.id;
-  if (id) player.play(songs, songs.findIndex(t => t.videoId === id));
+  const id = e.target.closest('[data-id]')?.dataset.id;
+  const i = songs.findIndex(t => t.videoId === id);
+  if (e.target.closest('[data-play]')) player.play(songs, i);
+  else if (e.target.closest('[data-queue]')) window.toast(player.enqueue(songs[i]) ? 'Added to queue' : 'Already in the queue');
 });
 
 player.subscribe(renderNow);

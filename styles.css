@@ -349,3 +349,6 @@ dialog#crisis::backdrop{background:rgba(0,0,0,.75)}
 .track-artist{font-size:12px;color:var(--text2)}
 .ldr{text-align:center;padding:32px;color:var(--text2);font-family:var(--font-d);font-size:13px}
 .ldr-spin{font-size:28px;animation:ldrSpin 1.2s linear infinite;display:block;margin-bottom:8px}
+.ctrl-btn.small{width:40px;height:40px;flex-shrink:0}
+.track-item .ctrl-btn.on{background:none;color:var(--magenta)}
+#music-tabs{margin:6px 0 10px}
