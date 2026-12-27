@@ -1,0 +1,41 @@
+/* Home: today's mood and quick actions. */
+import { $, esc, icon, screen, onPage } from '../ui.js';
+import { settings, todayMood } from '../store.js';
+import { mood } from '../moods.js';
+
+const el = screen('home');
+const ACTIONS = [
+  ['scan', 'face', 'Scan my mood'],
+  ['music', 'music_note', 'Play music'],
+  ['chat', 'forum', 'Talk it out'],
+  ['journal', 'edit_note', 'Write a note'],
+];
+
+const greeting = hour => (hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
+
+function render() {
+  const now = new Date(), today = todayMood(), m = today && mood(today.mood);
+  el.innerHTML = `
+  <div class="inner">
+    <p class="home-date">${now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+    <h1 class="home-hello">${greeting(now.getHours())}${settings().name ? ', ' + esc(settings().name) : ''}</h1>
+    <div class="card today" style="--mood:${m ? m.color : 'var(--cyan)'}">
+      <p class="sec-h">Today's mood</p>
+      ${m ? `<p class="today-mood"><span aria-hidden="true">${m.emoji}</span> ${m.label}</p>
+             <p class="today-meta">${today.source === 'camera' ? 'From a scan' : 'Chosen by you'} at ${new Date(today.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+             <button class="btn btn-secondary btn-sm" data-go="scan">Update</button>`
+    : `<p class="today-mood">Not checked in yet</p>
+             <p class="today-meta">Scan your face or pick a mood. It takes a few seconds.</p>
+             <button class="btn btn-primary btn-sm" data-go="scan">Check in</button>`}
+    </div>
+    <div class="actions" id="home-actions">
+      ${ACTIONS.map(([to, ic, label]) => `<button class="action" data-go="${to}">${icon(ic)}<span>${label}</span></button>`).join('')}
+    </div>
+    <div id="home-extra"></div>
+  </div>`;
+  document.dispatchEvent(new CustomEvent('eam:home', { detail: $('#home-extra', el) }));
+}
+
+onPage('home', render);
+document.addEventListener('eam:settings', render);
+render();

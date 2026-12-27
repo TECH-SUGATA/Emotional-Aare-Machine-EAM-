@@ -22,7 +22,7 @@
 <!-- ░░ MUSIC ░░ -->
 <div class="page" id="page-music">
   <div class="phd">
-    <div class="icon-btn" onclick="navigate('scan')"><span class="ms">arrow_back</span></div>
+    <div class="icon-btn" onclick="navigate('home')"><span class="ms">arrow_back</span></div>
     <span class="phd-title">Your Soundtrack</span>
     <button class="icon-btn" onclick="navigate('profile')" aria-label="Settings"><span class="ms" aria-hidden="true">tune</span></button>
   </div>
@@ -86,7 +86,7 @@
 <!-- ░░ CHAT ░░ -->
 <div class="page" id="page-chat">
   <div class="phd">
-    <div class="icon-btn" onclick="navigate('scan')"><span class="ms">arrow_back</span></div>
+    <div class="icon-btn" onclick="navigate('home')"><span class="ms">arrow_back</span></div>
     <span class="phd-title">EAM · Gemini AI</span>
     <div class="icon-btn" onclick="clearChat()"><span class="ms">delete_sweep</span></div>
   </div>
@@ -122,7 +122,7 @@
 <!-- ░░ JOURNAL ░░ -->
 <div class="page" id="page-journal">
   <div class="phd">
-    <div class="icon-btn" onclick="navigate('scan')"><span class="ms">arrow_back</span></div>
+    <div class="icon-btn" onclick="navigate('home')"><span class="ms">arrow_back</span></div>
     <span class="phd-title">Mood Journal</span>
     <div class="icon-btn"><span class="ms">edit_note</span></div>
   </div>
@@ -148,7 +148,7 @@
 <!-- Bottom Nav -->
 <nav id="bottom-nav" aria-label="Main">
   <div class="nav-items">
-    <button class="nav-item" id="ni-scan" onclick="navigate('scan')"><span class="ms" aria-hidden="true">home</span><span class="nav-label">Home</span></button>
+    <button class="nav-item" id="ni-home" onclick="navigate('home')"><span class="ms" aria-hidden="true">home</span><span class="nav-label">Home</span></button>
     <button class="nav-item" id="ni-chat" onclick="navigate('chat')"><span class="ms" aria-hidden="true">forum</span><span class="nav-label">Chat</span></button>
     <button class="nav-item" id="ni-music" onclick="navigate('music')"><span class="nav-center-btn"><span class="ms mf" aria-hidden="true">music_note</span></span><span class="nav-label">Music</span></button>
     <button class="nav-item" id="ni-journal" onclick="navigate('journal')"><span class="ms" aria-hidden="true">book_2</span><span class="nav-label">Journal</span></button>
@@ -161,6 +161,7 @@
 <div id="offline-bar" role="status" hidden>You are offline. Saved data still works; chat and music need internet.</div>
 <script src="js/app.js"></script>
 <script type="module" src="js/a11y.js"></script>
+<script type="module" src="js/views/home.js"></script>
 <script type="module" src="js/views/scan.js"></script>
 <script type="module" src="js/views/profile.js"></script>
 <script type="module" src="js/views/welcome.js"></script>

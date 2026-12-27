@@ -263,7 +263,7 @@ async function loadAISuggestion(){
 /* ══════════════════════════════
    NAVIGATION
 ══════════════════════════════ */
-const NAV_PAGES=['scan','music','chat','journal','profile'];
+const NAV_PAGES=['home','scan','music','chat','journal','profile'];
 function navigate(pageId){
   const cur=document.querySelector('.page.active'),next=document.getElementById('page-'+pageId);
   if(!next||cur===next)return;

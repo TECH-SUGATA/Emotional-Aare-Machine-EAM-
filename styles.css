@@ -334,3 +334,19 @@ button.icon-btn{font-family:inherit}
 .pair{display:flex;gap:10px;margin-top:12px}
 .pair .btn{flex:1}
 .sec-h{font:700 12px var(--font-d);letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin:18px 0 10px;width:100%}
+
+/* ══════════════════════════════
+   HOME
+══════════════════════════════ */
+#page-home{padding-top:40px}
+.home-date{font-size:13px;color:var(--text2)}
+.home-hello{font:800 28px var(--font-d);letter-spacing:-.02em;margin:4px 0 18px}
+.today{text-align:center;border-color:var(--mood);background:linear-gradient(160deg,color-mix(in srgb,var(--mood) 14%,transparent),var(--surface) 60%)}
+.today .sec-h{margin:0 0 8px}
+.today-mood{font:700 26px var(--font-d)}
+.today-meta{font-size:13px;color:var(--text2);margin:6px 0 14px}
+.today .btn{width:auto}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:16px;border-radius:var(--r2);border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 14px var(--font-d);cursor:pointer}
+.action:hover{background:var(--surface2)}
+.action .ms{color:var(--cyan);font-size:28px}
