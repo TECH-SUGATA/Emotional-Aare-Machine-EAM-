@@ -79,7 +79,8 @@ app.use(helmet({
 /* ─── Frontend: only the files listed here are public (never .env or backend code) ─── */
 const sendRoot = (file) => (req, res) => res.sendFile(path.join(__dirname, file));
 app.get(['/', '/index.html'], sendRoot('index.html'));
-app.get('/styles.css', sendRoot('styles.css'));
+['styles.css', 'manifest.webmanifest', 'sw.js', 'offline.html'].forEach(f => app.get('/' + f, sendRoot(f)));
+app.use('/icons', express.static(path.join(__dirname, 'icons')));
 app.use('/js', express.static(path.join(__dirname, 'js')));
 
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
