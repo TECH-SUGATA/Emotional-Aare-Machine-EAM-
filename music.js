@@ -8,6 +8,7 @@ const axios   = require('axios');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const router  = express.Router();
 
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const genAI  = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const YT_BASE = 'https://www.googleapis.com/youtube/v3';
 
@@ -95,26 +96,36 @@ const LANG_LABELS = {
   instrumental: '🎷 Instrumental', all: '🌐 All',
 };
 
-/* ── YouTube search helper ── */
+/* ── YouTube search helper (cached 24 h: the free tier allows about 100 searches a day) ── */
+const CACHE_MS = 24 * 60 * 60 * 1000;
+const searchCache = new Map();
+
 async function ytSearch(query, maxResults = 6) {
+  const cacheKey = `${maxResults}:${query}`;
+  const hit = searchCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.items;
   const key = process.env.YOUTUBE_API_KEY;
   if (!key) throw new Error('YouTube API key not configured');
 
   const { data } = await axios.get(`${YT_BASE}/search`, {
     params: {
-      part: 'snippet', q: query, type: 'video',
+      part: 'snippet', q: query, type: 'video', videoEmbeddable: 'true',
       videoCategoryId: '10', maxResults,
       regionCode: 'IN', relevanceLanguage: 'hi', key,
     },
     timeout: 8000,
   });
 
-  return (data.items || []).map(item => ({
+  const items = (data.items || []).map(item => ({
     id:        item.id.videoId,
+    videoId:   item.id.videoId,
     title:     item.snippet.title,
     artist:    item.snippet.channelTitle,
     thumbnail: item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.default?.url,
   }));
+  if (searchCache.size >= 500) searchCache.delete(searchCache.keys().next().value);
+  searchCache.set(cacheKey, { at: Date.now(), items });
+  return items;
 }
 
 /* ── GET /api/music/recommend ── */
@@ -123,25 +134,34 @@ router.get('/recommend', async (req, res) => {
 
   const playlist = EMOTION_PLAYLISTS[emotion.toLowerCase()] || EMOTION_PLAYLISTS.neutral;
   const lang     = language.toLowerCase();
-  const queries  = playlist[lang] || playlist.hindi || Object.values(playlist)[0] || [];
+  const usedLang = playlist[lang] ? lang : (playlist.hindi ? 'hindi' : Object.keys(playlist)[0]);
+  const queries  = playlist[usedLang] || [];
+  const limit    = Math.min(Math.max(parseInt(max, 10) || 12, 1), 12);
 
   if (!queries.length) {
     return res.json({ tracks: [], emotion, language, message: 'No curated tracks for this combination' });
   }
 
-  const sample = [...queries].sort(()=>Math.random()-.5).slice(0, Math.min(Number(max), queries.length));
+  const sample = [...queries].sort(()=>Math.random()-.5).slice(0, 4);
 
   try {
-    const results = await Promise.allSettled(sample.map(q => ytSearch(q, 2)));
+    const results = await Promise.allSettled(sample.map(q => ytSearch(q, 3)));
 
     const tracks = results
       .filter(r => r.status === 'fulfilled')
       .flatMap(r => r.value)
       .filter((v, i, a) => v.id && a.findIndex(t => t.id === v.id) === i)
-      .map(t => ({ ...t, language: lang }))
-      .slice(0, Number(max));
+      .map(t => ({ ...t, language: usedLang }))
+      .slice(0, limit);
 
-    res.json({ emotion, language, languageLabel: LANG_LABELS[lang] || lang, tracks, totalFound: tracks.length });
+    const failed = results.find(r => r.status === 'rejected');
+    if (!tracks.length && failed) {
+      const quota = failed.reason?.response?.status === 403 || failed.reason?.response?.status === 429;
+      console.error('[Music recommend error]', failed.reason?.message);
+      return res.status(quota ? 429 : 502).json({ error: quota ? 'Daily song search limit reached' : 'Song search failed' });
+    }
+
+    res.json({ emotion, language: usedLang, languageLabel: LANG_LABELS[usedLang] || usedLang, tracks, totalFound: tracks.length });
   } catch (err) {
     console.error('[Music recommend error]', err.message);
     res.status(500).json({ error: err.message });
@@ -156,7 +176,7 @@ router.post('/ai-recommend', async (req, res) => {
   try {
     // Step 1: Gemini generates song recommendations
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash',
+      model: MODEL,
       generationConfig: { maxOutputTokens: 500, temperature: 0.8, responseMimeType: 'application/json' },
     });
 

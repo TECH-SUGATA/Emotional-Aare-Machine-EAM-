@@ -1,13 +1,14 @@
 /**
  * Chat Route — Powered by Google Gemini (FREE)
  * Streaming SSE + single-turn responses
- * Model: gemini-2.5-flash (free tier, no credit card)
+ * Model: set GEMINI_MODEL (default gemini-3.5-flash-lite)
  */
 
 const express = require('express');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const router  = express.Router();
 
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const SYSTEM_INSTRUCTION = `You are EAM (Emotional AI Mirror), a deeply empathetic and warm AI companion built into a music-emotion app.
@@ -60,9 +61,9 @@ router.post('/', async (req, res) => {
 
     try {
       const model = genAI.getGenerativeModel({
-        model: 'gemini-2.5-flash',
+        model: MODEL,
         systemInstruction: SYSTEM_INSTRUCTION,
-        generationConfig: { maxOutputTokens: 512, temperature: 0.85 },
+        generationConfig: { maxOutputTokens: 1024, temperature: 0.85 },
       });
 
       const chat   = model.startChat({ history: buildHistory(messages) });
@@ -85,9 +86,9 @@ router.post('/', async (req, res) => {
 
   try {
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash',
+      model: MODEL,
       systemInstruction: SYSTEM_INSTRUCTION,
-      generationConfig: { maxOutputTokens: 512, temperature: 0.85 },
+      generationConfig: { maxOutputTokens: 1024, temperature: 0.85 },
     });
     const chat   = model.startChat({ history: buildHistory(messages) });
     const result = await chat.sendMessage(userText);
@@ -105,7 +106,7 @@ router.post('/suggest', async (req, res) => {
 
   try {
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash',
+      model: MODEL,
       systemInstruction: SYSTEM_INSTRUCTION,
       generationConfig: { maxOutputTokens: 200, temperature: 0.9 },
     });

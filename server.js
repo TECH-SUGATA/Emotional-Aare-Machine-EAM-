@@ -58,10 +58,29 @@ wss.on('connection', (ws) => {
 });
 
 /* ─── Middleware ─── */
-app.use(helmet({ crossOriginEmbedderPolicy: false }));
+app.set('trust proxy', 1); // Render runs behind one proxy; rate limits are per visitor
+app.use(helmet({
+  crossOriginEmbedderPolicy: false,
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, // YouTube embeds need a referrer
+  contentSecurityPolicy: {
+    directives: {
+      'script-src': ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://www.youtube.com'],
+      'script-src-attr': ["'unsafe-inline'"],
+      'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      'font-src': ["'self'", 'https://fonts.gstatic.com'],
+      'img-src': ["'self'", 'data:', 'blob:', 'https://i.ytimg.com'],
+      'connect-src': ["'self'", 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'],
+      'frame-src': ['https://www.youtube.com'],
+      'upgrade-insecure-requests': null,
+    },
+  },
+}));
 
-// ✅ FIX: Serve ONLY frontend folder (NOT root)
-app.use(express.static(path.join(__dirname, 'public')));
+/* ─── Frontend: only the files listed here are public (never .env or backend code) ─── */
+const sendRoot = (file) => (req, res) => res.sendFile(path.join(__dirname, file));
+app.get(['/', '/index.html'], sendRoot('index.html'));
+app.get('/styles.css', sendRoot('styles.css'));
+app.use('/js', express.static(path.join(__dirname, 'js')));
 
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
@@ -122,10 +141,8 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-/* ─── SPA Fallback (ALWAYS LAST) ─── */
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+/* ─── Everything else ─── */
+app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
 /* ─── Error Handler ─── */
 app.use((err, req, res, next) => {
