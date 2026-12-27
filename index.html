@@ -28,122 +28,10 @@
 
 <div class="app">
 
-<!-- ░░ SPLASH ░░ -->
-<div class="page active" id="page-splash">
-  <div class="stg" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:340px">
-    <div class="splash-orb-wrap">
-      <div class="orb-ring"></div><div class="orb-ring"></div><div class="orb-ring"></div>
-      <div class="orb-core"></div>
-    </div>
-    <div class="splash-tag"><span></span>Emotional AI Mirror</div>
-    <h1 class="splash-h1">Feel the<br/>Frequency</h1>
-    <p class="splash-sub">Real emotion detection · Gemini AI chat · Indian music — completely free with YouTube + Gemini.</p>
-    <div class="splash-actions">
-      <button class="btn btn-primary" onclick="navigate('login');rip(event,this)">
-        <span class="ms mf">auto_awesome</span>Get Started
-      </button>
-      <button class="btn btn-secondary" onclick="navigate('login');rip(event,this)">
-        <span class="ms">login</span>Sign In
-      </button>
-    </div>
-    <p style="text-align:center;font-size:12px;color:var(--text3);margin-top:20px">By continuing you agree to our <span class="link">Terms</span> &amp; <span class="link">Privacy</span></p>
-  </div>
-</div>
-
-<!-- ░░ LOGIN ░░ -->
-<div class="page" id="page-login">
-  <div class="auth-wrap stg">
-    <div class="auth-logo">
-      <div class="auth-logo-orb"><span class="ms mf">flare</span></div>
-      <span class="auth-logo-name">The Mirror</span>
-    </div>
-    <h2 class="auth-h2">Welcome back</h2>
-    <p class="auth-sub">Step back into your reflection</p>
-    <div class="field">
-      <label>Email Address</label>
-      <div class="input-wrap"><span class="ms icon">alternate_email</span><input type="email" id="login-email" placeholder="you@mirror.ai" autocomplete="email"/></div>
-    </div>
-    <div class="field">
-      <label>Password</label>
-      <div class="input-wrap"><span class="ms icon">lock</span><input type="password" id="login-pw" placeholder="••••••••"/><button class="eye" onclick="togglePw('login-pw',this)"><span class="ms">visibility</span></button></div>
-    </div>
-    <p style="text-align:right;font-size:12px;font-weight:600;color:var(--cyan);cursor:pointer;margin-bottom:20px;font-family:var(--font-d)">Forgot password?</p>
-    <button class="btn btn-primary" onclick="handleLogin();rip(event,this)">
-      Sign In<span class="ms">arrow_forward</span>
-    </button>
-    <div class="divider" style="margin:20px 0">or</div>
-    <button class="btn btn-ghost" onclick="toast('Demo mode — skip login!');setTimeout(()=>navigate('onboard'),600);rip(event,this)">
-      <span class="ms">play_circle</span>Try Without Account
-    </button>
-    <div class="auth-footer">No account? <span class="link" onclick="navigate('signup')">Sign Up Free</span></div>
-  </div>
-</div>
-
-<!-- ░░ SIGNUP ░░ -->
-<div class="page" id="page-signup">
-  <div class="auth-wrap stg">
-    <div class="auth-logo">
-      <div class="auth-logo-orb"><span class="ms mf">flare</span></div>
-      <span class="auth-logo-name">The Mirror</span>
-    </div>
-    <h2 class="auth-h2">Begin your<br/>reflection</h2>
-    <p class="auth-sub">Sync your soul with the digital mirror</p>
-    <div class="field">
-      <label>Full Name</label>
-      <div class="input-wrap"><span class="ms icon">person</span><input type="text" id="su-name" placeholder="Avery Sterling"/></div>
-    </div>
-    <div class="field">
-      <label>Email Address</label>
-      <div class="input-wrap"><span class="ms icon">alternate_email</span><input type="email" id="su-email" placeholder="avery@mirror.ai"/></div>
-    </div>
-    <div class="field">
-      <label>Password</label>
-      <div class="input-wrap"><span class="ms icon">lock</span><input type="password" id="su-pw" placeholder="Create a strong password" oninput="updateStrength(this.value)"/><button class="eye" onclick="togglePw('su-pw',this)"><span class="ms">visibility</span></button></div>
-      <div class="strength-bar" id="strength-bar"><span></span><span></span><span></span><span></span></div>
-    </div>
-    <button class="btn btn-magenta" onclick="handleSignup();rip(event,this)">
-      Create Account<span class="ms">arrow_forward</span>
-    </button>
-    <div class="auth-footer">Already have one? <span class="link" onclick="navigate('login')">Sign In</span></div>
-  </div>
-</div>
-
-<!-- ░░ ONBOARD ░░ -->
-<div class="page" id="page-onboard">
-  <div style="width:100%;max-width:380px;overflow:hidden">
-    <div class="onboard-slides" id="onboard-slides">
-      <div class="onboard-slide">
-        <div class="onboard-icon-wrap" style="background:radial-gradient(135deg,rgba(0,229,255,.15),rgba(191,95,255,.1))">
-          <span class="ms mf" style="color:var(--cyan);font-size:48px">psychology</span>
-        </div>
-        <h3 class="onboard-h">Real Emotion Detection</h3>
-        <p class="onboard-p">face-api.js analyzes your expressions live — joy, sadness, anger, surprise — all on-device, 100% private and free.</p>
-      </div>
-      <div class="onboard-slide">
-        <div class="onboard-icon-wrap" style="background:radial-gradient(135deg,rgba(191,95,255,.15),rgba(255,45,120,.1))">
-          <span class="ms mf" style="color:var(--violet);font-size:48px">queue_music</span>
-        </div>
-        <h3 class="onboard-h">Indian Music Universe</h3>
-        <p class="onboard-p">Arijit Singh, AR Rahman, Diljit, Shreya Ghoshal — Hindi, Bengali, Punjabi, Tamil — curated for your exact mood via YouTube.</p>
-      </div>
-      <div class="onboard-slide">
-        <div class="onboard-icon-wrap" style="background:radial-gradient(135deg,rgba(255,179,71,.15),rgba(0,245,160,.1))">
-          <span class="ms mf" style="color:var(--amber);font-size:48px">smart_toy</span>
-        </div>
-        <h3 class="onboard-h">Gemini AI Companion</h3>
-        <p class="onboard-p">Google Gemini 2.5 Flash — completely free — talks with you in Hinglish, Hindi or English like a best friend who loves music.</p>
-      </div>
-    </div>
-    <div class="dots"><div class="dot active" onclick="goSlide(0)"></div><div class="dot" onclick="goSlide(1)"></div><div class="dot" onclick="goSlide(2)"></div></div>
-    <button class="btn btn-primary" id="onboard-btn" onclick="onboardNext();rip(event,this)">Continue<span class="ms">arrow_forward</span></button>
-    <button class="btn btn-ghost" style="margin-top:12px" onclick="navigate('scanner');rip(event,this)">Skip for now</button>
-  </div>
-</div>
-
 <!-- ░░ SCANNER ░░ -->
 <div class="page" id="page-scanner">
   <div class="phd">
-    <div class="icon-btn" onclick="navigate('splash')"><span class="ms">arrow_back</span></div>
+    <span class="icon-spacer"></span>
     <span class="phd-title">EAM Scanner</span>
     <div class="icon-btn" onclick="openC()"><span class="ms">tune</span></div>
   </div>
@@ -369,7 +257,6 @@
         <div class="si" onclick="openC()"><div class="si-left"><div class="si-ico" style="background:rgba(0,229,255,.1)"><span class="ms mf" style="color:var(--cyan)">palette</span></div><div><div class="si-t">Appearance</div><div class="si-s">Themes &amp; colors</div></div></div><span class="ms" style="color:var(--text3)">chevron_right</span></div>
         <div class="si" onclick="checkAPI()"><div class="si-left"><div class="si-ico" style="background:rgba(0,245,160,.1)"><span class="ms mf" style="color:var(--green)">api</span></div><div><div class="si-t">API Status</div><div class="si-s" id="api-status">Tap to check</div></div></div><span class="ms" style="color:var(--text3)">chevron_right</span></div>
         <div class="si" onclick="exportData()"><div class="si-left"><div class="si-ico" style="background:rgba(255,179,71,.1)"><span class="ms mf" style="color:var(--amber)">download</span></div><div><div class="si-t">Export Data</div><div class="si-s">Download mood history</div></div></div><span class="ms" style="color:var(--text3)">chevron_right</span></div>
-        <div class="si" onclick="signOut()"><div class="si-left"><div class="si-ico" style="background:rgba(255,45,120,.1)"><span class="ms mf" style="color:var(--magenta)">logout</span></div><div><div class="si-t">Sign Out</div><div class="si-s" id="prof-so-sub">See you next time</div></div></div><span class="ms" style="color:var(--text3)">chevron_right</span></div>
       </div>
     </div>
   </div>
@@ -418,5 +305,6 @@
 </div><!-- .app -->
 <div id="toast"></div>
 <script src="js/app.js"></script>
+<script type="module" src="js/views/welcome.js"></script>
 </body>
 </html>

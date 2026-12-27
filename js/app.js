@@ -360,8 +360,10 @@ const NAV_PAGES=['scanner','music','chat','journal','profile'];
 function navigate(pageId){
   const cur=document.querySelector('.page.active'),next=document.getElementById('page-'+pageId);
   if(!next||cur===next)return;
-  cur.classList.add('exit');setTimeout(()=>cur.classList.remove('active','exit'),480);
-  next.classList.add('active');
+  next.classList.remove('exit');
+  if(cur){cur.classList.add('exit');cur.inert=true;setTimeout(()=>cur.classList.remove('active','exit'),480);}
+  next.classList.add('active');next.inert=false;
+  document.dispatchEvent(new CustomEvent('eam:page',{detail:{from:cur?.id.slice(5),to:pageId}}));
   // Bottom nav
   if(NAV_PAGES.includes(pageId)){
     document.getElementById('bottom-nav').classList.add('visible');
@@ -377,42 +379,6 @@ function navigate(pageId){
   if(pageId==='profile')initProfile();
   if(pageId==='journal')initJournal();
 }
-
-/* ── AUTH ── */
-function handleLogin(){
-  const e=document.getElementById('login-email').value.trim(),p=document.getElementById('login-pw').value;
-  if(!e){toast('Enter your email');return;}if(!p){toast('Enter your password');return;}
-  const name=e.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-  S.user={name,email:e};localStorage.setItem('eam_user',JSON.stringify(S.user));
-  toast('Welcome back! 🎵');setTimeout(()=>navigate('onboard'),800);
-}
-function handleSignup(){
-  const n=document.getElementById('su-name').value.trim(),e=document.getElementById('su-email').value.trim(),p=document.getElementById('su-pw').value;
-  if(!n){toast('Enter your name');return;}if(!e){toast('Enter your email');return;}if(p.length<6){toast('Password must be 6+ chars');return;}
-  S.user={name:n,email:e};localStorage.setItem('eam_user',JSON.stringify(S.user));
-  toast('Account created! ✨');setTimeout(()=>navigate('onboard'),800);
-}
-function togglePw(id,btn){const i=document.getElementById(id),show=i.type==='password';i.type=show?'text':'password';btn.querySelector('.ms').textContent=show?'visibility_off':'visibility';}
-function updateStrength(v){
-  const bars=document.querySelectorAll('#strength-bar span');bars.forEach(b=>b.className='');
-  if(!v)return;let s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
-  const cl=s<=1?'sw':s<=2?'sm_':'ss';for(let i=0;i<s&&i<4;i++)bars[i].className=cl;
-}
-function signOut(){toast('Signing out… 👋');S.user=null;localStorage.removeItem('eam_user');setTimeout(()=>navigate('splash'),1200);}
-
-/* ── ONBOARD ── */
-let obSlide=0;
-const obTrack=document.getElementById('onboard-slides');
-let obStartX=0;
-obTrack.addEventListener('touchstart',e=>{obStartX=e.touches[0].clientX},{passive:true});
-obTrack.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-obStartX;if(Math.abs(dx)>50){dx<0?goSlide(Math.min(obSlide+1,2)):goSlide(Math.max(obSlide-1,0));}});
-function goSlide(n){
-  obSlide=n;obTrack.style.transform=`translateX(-${n*100/3}%)`;
-  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===n));
-  const btn=document.getElementById('onboard-btn');
-  if(btn)btn.innerHTML=n===2?'<span class="ms mf">auto_awesome</span>Start Scanning<span class="ms">arrow_forward</span>':'Continue<span class="ms">arrow_forward</span>';
-}
-function onboardNext(){obSlide<2?goSlide(obSlide+1):navigate('scanner');}
 
 /* ── LANG ── */
 function setLang(el,lang){
@@ -510,8 +476,4 @@ let toastT;
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2800);}
 
 /* ── INIT ── */
-(async function init(){
-  document.getElementById('page-splash').classList.add('active');
-  if(S.user)setTimeout(()=>navigate('scanner'),100);
-  try{await loadFaceModels();}catch(e){document.getElementById('model-overlay').classList.add('hidden');}
-})();
+loadFaceModels().catch(()=>document.getElementById('model-overlay').classList.add('hidden'));
