@@ -1,6 +1,7 @@
 /* Profile and settings. Also applies the saved settings when the app starts. */
 import { $, $$, esc, icon, screen, header, onPage } from '../ui.js';
 import { settings, saveSettings, exportData } from '../store.js';
+import { showCrisisHelp } from '../safety.js';
 
 export const THEMES = {
   nebula: ['#04060f', '#080d1a', '#00e5ff', '#bf5fff', '#ff2d78'],
@@ -52,6 +53,9 @@ function render() {
     </fieldset>
     <div class="card links" id="profile-links">
       <button class="row-btn" id="check-server">${icon('dns')}<span><b>Server status</b><small id="server-status">Tap to check chat and music</small></span></button>
+      <button class="row-btn" data-go="privacy">${icon('shield_lock')}<span><b>Privacy</b><small>What is stored, and delete my data</small></span></button>
+      <button class="row-btn" data-go="calm">${icon('self_improvement')}<span><b>Calm corner</b><small>Breathing and grounding</small></span></button>
+      <button class="row-btn" id="crisis-help">${icon('call')}<span><b>Crisis help</b><small>Talk to a person now</small></span></button>
       <button class="row-btn" id="export">${icon('download')}<span><b>Export my data</b><small>Download as a JSON file</small></span></button>
     </div>
   </div>`;
@@ -65,6 +69,7 @@ function render() {
     saveSettings({ theme: b.dataset.theme });
     $$('[data-theme]', el).forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); });
   }));
+  $('#crisis-help', el).addEventListener('click', showCrisisHelp);
   $('#export', el).addEventListener('click', downloadData);
   $('#check-server', el).addEventListener('click', checkServer);
 }

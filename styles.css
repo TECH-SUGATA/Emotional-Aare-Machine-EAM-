@@ -374,3 +374,14 @@ dialog#crisis::backdrop{background:rgba(0,0,0,.75)}
 .phase{font:700 20px var(--font-d);min-height:30px}
 .ground p{margin:6px 0 12px;font-size:15px;line-height:1.6}
 .ground .btn{width:auto}
+
+/* ══════════════════════════════
+   PRIVACY
+══════════════════════════════ */
+.privacy p{font-size:13px;line-height:1.65;color:var(--text2);margin-top:8px}
+.privacy p b{color:var(--text)}
+.privacy>.btn{margin-top:10px}
+.privacy .sec-h{margin-top:0}
+.counts{list-style:none}
+.counts li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
+.btn-danger{background:rgba(255,45,120,.14);border:1px solid var(--magenta);color:var(--text)}

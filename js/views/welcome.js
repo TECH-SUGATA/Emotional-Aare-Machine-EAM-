@@ -21,7 +21,7 @@ const el = screen('welcome', `
         <li>${icon('phonelink_lock')}<span>Your face is read <b>on this device</b>. No photo or video is uploaded or saved.</span></li>
         <li>${icon('touch_app')}<span>The camera runs only on the Scan screen, after you press Start.</span></li>
         <li>${icon('face')}<span>It guesses your <b>expression</b>, not how you truly feel. You can always pick your mood yourself.</span></li>
-        <li>${icon('cloud')}<span>Chat messages and your selected mood are sent to Google Gemini to write replies.</span></li>
+        <li>${icon('cloud')}<span>Chat messages and today's mood are sent to Google Gemini, which may use them and have people review them. Chat is for ages 18+.</span></li>
       </ul>
       <p class="fine" role="status" id="cam-result"></p>
       <button class="btn btn-primary" id="allow-cam">${icon('videocam')}Allow camera</button>
