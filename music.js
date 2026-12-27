@@ -1,15 +1,12 @@
 /**
- * Music Route — Gemini AI Song Recommendations + YouTube Search
- * 100% Free: Gemini (free tier) + YouTube Data API v3 (free tier)
+ * Music Route — curated song lists searched on YouTube
+ * Free: YouTube Data API v3 (free tier)
  */
 
 const express = require('express');
 const axios   = require('axios');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
 const router  = express.Router();
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-const genAI  = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const YT_BASE = 'https://www.googleapis.com/youtube/v3';
 
 /* ── Emotion → curated Indian song queries ── */
@@ -165,113 +162,6 @@ router.get('/recommend', async (req, res) => {
     res.json({ emotion, language: usedLang, languageLabel: LANG_LABELS[usedLang] || usedLang, tracks, totalFound: tracks.length });
   } catch (err) {
     console.error('[Music recommend error]', err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-/* ── POST /api/music/ai-recommend  — Gemini picks song names, YouTube finds them ── */
-router.post('/ai-recommend', async (req, res) => {
-  const { emotion, mood_detail, language = 'hindi', count = 10 } = req.body;
-  if (!emotion) return res.status(400).json({ error: '`emotion` is required' });
-
-  try {
-    // Step 1: Gemini generates song recommendations
-    const model = genAI.getGenerativeModel({
-      model: MODEL,
-      generationConfig: { maxOutputTokens: 500, temperature: 0.8, responseMimeType: 'application/json' },
-    });
-
-    const prompt = `You are an expert in Indian music across all languages.
-The user is currently feeling: ${emotion}${mood_detail ? ` (${mood_detail})` : ''}.
-Preferred language: ${language}.
-
-Recommend exactly ${count} songs that perfectly match this emotion.
-Focus on these artists based on language:
-- Hindi: Arijit Singh, AR Rahman, Shreya Ghoshal, Atif Aslam, Sonu Nigam, KK, Mohit Chauhan, Armaan Malik, Jubin Nautiyal, Neha Kakkar
-- Bengali: Nachiketa, Lopamudra Mitra, Rupankar, Shironamhin, Anupam Roy, Arijit Singh Bengali songs
-- Punjabi: Diljit Dosanjh, Satinder Sartaaj, Gurdas Maan, B Praak, Harrdy Sandhu
-- Tamil: AR Rahman Tamil, Sid Sriram, Anirudh Ravichander
-- English: Popular emotional matching songs
-
-Respond ONLY with a valid JSON array, no markdown, no explanation:
-[{"title":"Song Name","artist":"Artist Name","language":"hindi","reason":"why this matches the mood"}]`;
-
-    const result = await model.generateContent(prompt);
-    let songs = [];
-    try {
-      songs = JSON.parse(result.response.text());
-    } catch {
-      return res.status(500).json({ error: 'Failed to parse AI recommendations' });
-    }
-
-    // Step 2: Search YouTube for each song
-    const ytResults = await Promise.allSettled(
-      songs.map(s => ytSearch(`${s.title} ${s.artist} official audio`, 1))
-    );
-
-    const tracks = songs.map((s, i) => {
-      const yt = ytResults[i]?.status === 'fulfilled' ? ytResults[i].value[0] : null;
-      return {
-        title:     s.title,
-        artist:    s.artist,
-        language:  s.language,
-        reason:    s.reason,
-        videoId:   yt?.id || null,
-        thumbnail: yt?.thumbnail || null,
-        ytTitle:   yt?.title || null,
-      };
-    }).filter(t => t.videoId);
-
-    res.json({ emotion, language, tracks });
-  } catch (err) {
-    console.error('[AI recommend error]', err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-/* ── GET /api/music/search?q=arijit ── */
-router.get('/search', async (req, res) => {
-  const { q, max = 10 } = req.query;
-  if (!q) return res.status(400).json({ error: '`q` param required' });
-
-  try {
-    const tracks = await ytSearch(q, Number(max));
-    res.json({ query: q, tracks });
-  } catch (err) {
-    console.error('[Search error]', err.message);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-/* ── GET /api/music/video-info?id=VIDEO_ID ── */
-router.get('/video-info', async (req, res) => {
-  const { id } = req.query;
-  if (!id) return res.status(400).json({ error: '`id` required' });
-  const key = process.env.YOUTUBE_API_KEY;
-  if (!key) return res.status(500).json({ error: 'YouTube API key not configured' });
-
-  try {
-    const { data } = await axios.get(`${YT_BASE}/videos`, {
-      params: { part: 'snippet,contentDetails', id, key },
-      timeout: 6000,
-    });
-    const item = data.items?.[0];
-    if (!item) return res.status(404).json({ error: 'Video not found' });
-
-    const dur = item.contentDetails?.duration || 'PT0S';
-    const m   = dur.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-    const total = (+(m?.[1]||0))*3600 + (+(m?.[2]||0))*60 + (+(m?.[3]||0));
-    const fmt = total >= 3600
-      ? `${Math.floor(total/3600)}:${String(Math.floor((total%3600)/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`
-      : `${Math.floor(total/60)}:${String(total%60).padStart(2,'0')}`;
-
-    res.json({
-      id, title: item.snippet.title, artist: item.snippet.channelTitle,
-      thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.medium?.url,
-      duration: fmt, durationSec: total,
-    });
-  } catch (err) {
-    console.error('[Video info error]', err.message);
     res.status(500).json({ error: err.message });
   }
 });
