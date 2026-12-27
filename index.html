@@ -15,73 +15,8 @@
 <body>
 
 <canvas id="bg-canvas"></canvas>
-<div id="yt-iframe-container"></div>
 
 <div class="app">
-
-<!-- ░░ MUSIC ░░ -->
-<div class="page" id="page-music">
-  <div class="phd">
-    <div class="icon-btn" onclick="navigate('home')"><span class="ms">arrow_back</span></div>
-    <span class="phd-title">Your Soundtrack</span>
-    <button class="icon-btn" onclick="navigate('profile')" aria-label="Settings"><span class="ms" aria-hidden="true">tune</span></button>
-  </div>
-  <div style="width:100%;max-width:400px">
-    <div class="stg">
-      <!-- Player Hero -->
-      <div class="music-hero">
-        <div class="music-hero-tag">
-          <div class="scanner-dot"></div>Now Playing · Mood Match
-        </div>
-        <div class="music-hero-h" id="np-hero-title">Loading…</div>
-        <div class="music-hero-sub" id="np-hero-sub">Finding your soundtrack</div>
-        <div class="now-playing">
-          <div class="np-art" id="np-art">
-            <img id="np-art-img" src="" alt="" style="display:none"/>
-            <span class="ms mf np-art-placeholder" id="np-art-ph">music_note</span>
-          </div>
-          <div class="np-info">
-            <div class="np-title" id="np-title">Select a track…</div>
-            <div class="np-artist" id="np-artist">Loading</div>
-          </div>
-          <div class="np-controls">
-            <div class="ctrl-btn" id="cb-shuf" onclick="toggleShuf(this)" title="Shuffle"><span class="ms">shuffle</span></div>
-            <div class="ctrl-btn" onclick="prevT()"><span class="ms mf">skip_previous</span></div>
-            <div class="ctrl-btn play" id="playbtn" onclick="togglePlay()"><span class="ms mf">play_arrow</span></div>
-            <div class="ctrl-btn" onclick="nextT()"><span class="ms mf">skip_next</span></div>
-            <div class="ctrl-btn" id="cb-rep" onclick="toggleRep(this)" title="Repeat"><span class="ms">repeat</span></div>
-          </div>
-        </div>
-        <div class="progress-wrap">
-          <div class="progress-bar" id="pbar" onclick="seekPlayer(event)"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
-          <div class="progress-times"><span id="pcur">0:00</span><span id="ptot">0:00</span></div>
-        </div>
-      </div>
-
-      <!-- Mood context -->
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:12px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.13);margin-bottom:16px">
-        <div style="font-family:var(--font-d);font-size:11px;font-weight:600;color:var(--text2)">Mood: <span style="color:var(--cyan)" id="music-mood-label">Joy</span></div>
-        <div class="link" style="font-size:11px" onclick="navigate('scan')">Re-scan →</div>
-      </div>
-
-      <!-- Language filter -->
-      <div class="mood-chips" id="music-lang-chips">
-        <div class="mood-chip active" onclick="filterLang(this,'all')">🌐 All</div>
-        <div class="mood-chip" onclick="filterLang(this,'hindi')">🇮🇳 Hindi</div>
-        <div class="mood-chip" onclick="filterLang(this,'bengali')">🎵 Bengali</div>
-        <div class="mood-chip" onclick="filterLang(this,'punjabi')">🎤 Punjabi</div>
-        <div class="mood-chip" onclick="filterLang(this,'tamil')">🎭 Tamil</div>
-        <div class="mood-chip" onclick="filterLang(this,'english')">🎸 English</div>
-      </div>
-
-      <div class="track-list-title">
-        <span id="tlist-lbl">Loading tracks…</span>
-        <span onclick="refreshTracks()">↻ Refresh</span>
-      </div>
-      <div id="tlist"></div>
-    </div>
-  </div>
-</div>
 
 <!-- ░░ CHAT ░░ -->
 <div class="page" id="page-chat">
@@ -139,6 +74,7 @@
 <script type="module" src="js/views/insights.js"></script>
 <script type="module" src="js/views/home.js"></script>
 <script type="module" src="js/views/scan.js"></script>
+<script type="module" src="js/views/music.js"></script>
 <script type="module" src="js/views/journal.js"></script>
 <script type="module" src="js/views/profile.js"></script>
 <script type="module" src="js/views/welcome.js"></script>

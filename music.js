@@ -156,7 +156,8 @@ router.get('/recommend', async (req, res) => {
 
     const failed = results.find(r => r.status === 'rejected');
     if (!tracks.length && failed) {
-      const quota = failed.reason?.response?.status === 403 || failed.reason?.response?.status === 429;
+      const reason = failed.reason?.response?.data?.error?.errors?.[0]?.reason || '';
+      const quota = failed.reason?.response?.status === 429 || /quota|rateLimit/i.test(reason);
       console.error('[Music recommend error]', failed.reason?.message);
       return res.status(quota ? 429 : 502).json({ error: quota ? 'Daily song search limit reached' : 'Song search failed' });
     }

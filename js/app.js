@@ -10,24 +10,12 @@ const S = {
   user:       JSON.parse(localStorage.getItem('eam_user')||'null'),
   sid:        localStorage.getItem('eam_sid')||genId(),
   emotion:    {dominant:'neutral',confidence:.5,emotions:{}},
-  lang:       'hindi',
-  tracks:     [],
-  allTracks:  [],
-  curIdx:     0,
-  playing:    false,
-  shuffle:    false,
-  repeat:     false,
   chatMsgs:   [],
     songs:      +localStorage.getItem('eam_songs')||0,
-  liked:      new Set(JSON.parse(localStorage.getItem('eam_liked')||'[]')),
-  cameraOn:   false,
-  faceLoaded: false,
-  ytPlayer:   null,
-  ytReady:    false,
 };
 localStorage.setItem('eam_sid', S.sid);
 function genId(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
-let chatLang='auto', musicLangFilter='all', moodTagsBuilt=false;
+let chatLang='auto', moodTagsBuilt=false;
 
 /* ══════════════════════════════
    AURORA BG CANVAS
@@ -57,140 +45,6 @@ resizeBg();window.addEventListener('resize',resizeBg);
   particles.forEach(p=>{p.update();p.draw()});
   requestAnimationFrame(bgLoop);
 })();
-
-/* ══════════════════════════════
-   YOUTUBE PLAYER
-══════════════════════════════ */
-window.onYouTubeIframeAPIReady=function(){
-  S.ytPlayer=new YT.Player('yt-player-iframe',{
-    height:'180',width:'320',
-    playerVars:{autoplay:0,controls:0,modestbranding:1,rel:0,origin:location.origin},
-    events:{
-      onReady:()=>{S.ytReady=true},
-      onStateChange:(e)=>{
-        if(e.data===YT.PlayerState.PLAYING){S.playing=true;updatePlayBtn(true);startProgPoll();}
-        else if(e.data===YT.PlayerState.PAUSED){S.playing=false;updatePlayBtn(false);}
-        else if(e.data===YT.PlayerState.ENDED){S.playing=false;updatePlayBtn(false);stopProgPoll();nextT();}
-      },
-    },
-  });
-};
-function initYT(){
-  if(document.getElementById('yt-api-scr'))return;
-  document.getElementById('yt-iframe-container').innerHTML='<div id="yt-player-iframe"></div>';
-  const s=document.createElement('script');s.id='yt-api-scr';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
-}
-function playVideo(id){
-  if(!S.ytReady||!S.ytPlayer){setTimeout(()=>playVideo(id),600);return;}
-  S.ytPlayer.loadVideoById(id);S.ytPlayer.playVideo();
-  S.playing=true;updatePlayBtn(true);
-}
-function togglePlay(){
-  if(!S.ytPlayer||!S.ytReady)return;
-  if(S.playing){S.ytPlayer.pauseVideo();S.playing=false;updatePlayBtn(false);}
-  else{S.ytPlayer.playVideo();S.playing=true;updatePlayBtn(true);}
-}
-function updatePlayBtn(p){const b=document.getElementById('playbtn');if(b)b.querySelector('.ms').textContent=p?'pause':'play_arrow';}
-let progInt=null;
-function startProgPoll(){
-  stopProgPoll();
-  progInt=setInterval(()=>{
-    if(!S.ytPlayer||!S.ytReady)return;
-    try{const c=S.ytPlayer.getCurrentTime()||0,d=S.ytPlayer.getDuration()||0;if(d>0){setBar('pfill',(c/d)*100);setText('pcur',fmtT(~~c));setText('ptot',fmtT(~~d));}}catch(e){}
-  },500);
-}
-function stopProgPoll(){if(progInt){clearInterval(progInt);progInt=null;}}
-function seekPlayer(e){
-  if(!S.ytPlayer||!S.ytReady)return;
-  const r=document.getElementById('pbar').getBoundingClientRect();
-  S.ytPlayer.seekTo((S.ytPlayer.getDuration()||0)*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),true);
-}
-function toggleShuf(el){S.shuffle=!S.shuffle;el.classList.toggle('on',S.shuffle);toast(S.shuffle?'Shuffle on 🔀':'Shuffle off');}
-function toggleRep(el){S.repeat=!S.repeat;el.classList.toggle('on',S.repeat);toast(S.repeat?'Repeat on 🔁':'Repeat off');}
-function prevT(){if(!S.tracks.length)return;S.curIdx=(S.curIdx-1+S.tracks.length)%S.tracks.length;playCurrent();}
-function nextT(){if(!S.tracks.length)return;if(S.repeat){playCurrent();return;}S.curIdx=S.shuffle?~~(Math.random()*S.tracks.length):(S.curIdx+1)%S.tracks.length;playCurrent();}
-function playCurrent(){
-  const t=S.tracks[S.curIdx];if(!t)return;
-  updatePlayerUI(t);if(t.videoId)playVideo(t.videoId);
-  renderTracks();S.songs++;localStorage.setItem('eam_songs',S.songs);
-}
-function updatePlayerUI(t){
-  const title=t.title||t.ytTitle||'Unknown',artist=t.artist||'Unknown Artist';
-  setText('p-title','');setText('p-artist','');
-  setText('np-hero-title',title);
-  setText('np-hero-sub',`${artist} · ${(S.emotion.dominant||'mood')[0].toUpperCase()+(S.emotion.dominant||'mood').slice(1)}`);
-  setText('np-title',title);setText('np-artist',artist);
-  const img=document.getElementById('np-art-img'),ph=document.getElementById('np-art-ph');
-  if(t.thumbnail){if(img){img.src=t.thumbnail;img.style.display='block';}if(ph)ph.style.display='none';}
-  else{if(img)img.style.display='none';if(ph)ph.style.display='';}
-  setBar('pfill',0);setText('pcur','0:00');setText('ptot','0:00');
-}
-function fmtT(s){return`${~~(s/60)}:${String(s%60).padStart(2,'0')}`}
-
-/* ══════════════════════════════
-   MUSIC RECOMMENDATIONS
-══════════════════════════════ */
-async function loadMusic(emotion,language){
-  const tlist=document.getElementById('tlist'),lbl=document.getElementById('tlist-lbl');
-  if(tlist)tlist.innerHTML='<div class="ldr"><span class="ms ldr-spin">refresh</span>Finding your soundtrack…</div>';
-  if(lbl)lbl.textContent='Loading…';
-  const emap={happy:'happy',sad:'sad',angry:'angry',anxious:'anxious',surprised:'happy',disgusted:'angry',neutral:'neutral',calm:'calm',energetic:'energetic',romantic:'romantic'};
-  const emo=emap[emotion]||'neutral';
-  setText('music-mood-label',emotion[0].toUpperCase()+emotion.slice(1));
-  try{
-    const r=await fetch(`${API_BASE}/api/music/recommend?emotion=${emo}&language=${language}&max=14`);
-    if(!r.ok)throw new Error(`HTTP ${r.status}`);
-    const data=await r.json();
-    S.allTracks=(data.tracks||[]).map(t=>({...t,videoId:t.videoId||t.id})).filter(t=>t.videoId);S.tracks=S.allTracks;
-    if(lbl)lbl.textContent=`${data.languageLabel||language} · ${S.allTracks.length} tracks`;
-    if(S.tracks.length){S.curIdx=0;updatePlayerUI(S.tracks[0]);}
-    renderTracks();
-  }catch(e){
-    console.error('[Music]',e.message);
-    if(tlist)tlist.innerHTML='<div class="ldr" style="color:var(--magenta)"><span class="ms" style="font-size:28px;display:block;margin-bottom:8px">cloud_off</span>Backend offline<br/><span style="font-size:11px">Run: cd backend &amp;&amp; npm start</span></div>';
-    if(lbl)lbl.textContent='Connection error';
-  }
-}
-function renderTracks(filter){
-  const el=document.getElementById('tlist');if(!el)return;
-  let tracks=S.allTracks;
-  if(filter&&filter!=='all')tracks=S.allTracks.filter(t=>(t.language||'').toLowerCase()===filter.toLowerCase());
-  if(!tracks.length){el.innerHTML='<div class="ldr"><span class="ms mf" style="font-size:24px;display:block;animation:none">music_off</span>No tracks found</div>';return;}
-  const cur=S.tracks[S.curIdx];
-  el.innerHTML=tracks.map((t,i)=>`
-    <div class="track-item${cur?.videoId===t.videoId?' active':''}" onclick="selectTrack('${esc(t.videoId||'')}')">
-      <div class="track-num">${cur?.videoId===t.videoId
-        ?'<span class="ms mf" style="color:var(--cyan);font-size:17px">graphic_eq</span>'
-        :(i+1)}</div>
-      <div class="track-art">${t.thumbnail
-        ?`<img src="${t.thumbnail}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:10px"/>`
-        :`<div class="track-art-bg" style="background:rgba(0,229,255,.12)">🎵</div>`}</div>
-      <div class="track-info">
-        <div class="track-title">${esc(t.title||t.ytTitle||'Unknown')}</div>
-        <div class="track-artist">${esc(t.artist||'Unknown')}</div>
-      </div>
-      <div class="track-dur" style="font-size:9px;color:var(--text3)">${t.language||''}</div>
-      <div class="track-like${S.liked.has(t.videoId)?' liked':''}" onclick="event.stopPropagation();likeTrack('${esc(t.videoId||'')}')">
-        <span class="ms${S.liked.has(t.videoId)?' mf':''}">favorite</span>
-      </div>
-    </div>`).join('');
-}
-function selectTrack(vid){
-  const idx=S.allTracks.findIndex(t=>t.videoId===vid);if(idx===-1)return;
-  S.tracks=S.allTracks;S.curIdx=idx;playCurrent();
-}
-function filterLang(el,lang){
-  musicLangFilter=lang;
-  document.querySelectorAll('#music-lang-chips .mood-chip').forEach(c=>c.classList.remove('active'));
-  el.classList.add('active');renderTracks(lang==='all'?null:lang);
-}
-function refreshTracks(){toast('Refreshing…');loadMusic(S.emotion.dominant||'happy',S.lang);}
-function likeTrack(id){
-  S.liked.has(id)?S.liked.delete(id):S.liked.add(id);
-  localStorage.setItem('eam_liked',JSON.stringify([...S.liked]));
-  toast(S.liked.has(id)?'Added to favourites ❤️':'Removed from favourites');
-  renderTracks(musicLangFilter==='all'?null:musicLangFilter);
-}
 
 /* ══════════════════════════════
    GEMINI AI CHAT
@@ -280,7 +134,6 @@ function navigate(pageId){
   const sg=next.querySelector('.stg');
   if(sg)sg.querySelectorAll(':scope>*').forEach(el=>{el.style.animation='none';el.style.opacity='0';void el.offsetHeight;el.style.animation='';});
   // Page init
-  if(pageId==='music'){initYT();loadMusic(S.emotion.dominant||'happy',S.lang);}
   if(pageId==='chat'){setText('chat-emo-pill',S.emotion.dominant?(S.emotion.dominant[0].toUpperCase()+S.emotion.dominant.slice(1)):'—');if(!document.getElementById('chat-body').children.length)setTimeout(loadAISuggestion,400);}
 }
 
@@ -295,7 +148,7 @@ function toast(msg){const el=document.getElementById('toast');el.textContent=msg
 
 /* Keep the older screens in step with the saved language settings. */
 function applyAppLanguages(s){
-  S.lang=s.musicLang;chatLang=s.chatLang;
+  chatLang=s.chatLang;
   const sel=document.getElementById('chat-lang-sel');if(sel)sel.value=s.chatLang;
 }
 
