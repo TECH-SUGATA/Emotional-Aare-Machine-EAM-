@@ -1,6 +1,6 @@
 /* Music: songs picked by mood and language. */
 import { $, $$, esc, icon, screen, header, onPage } from '../ui.js';
-import { settings, saveSettings, todayMood, read, write } from '../store.js';
+import { settings, saveSettings, todayMood, read, write, favourites, toggleFavourite, history } from '../store.js';
 import { mood, moodChips, selectChip } from '../moods.js';
 import { request, spinner } from '../api.js';
 import * as player from '../player.js';
@@ -27,6 +27,8 @@ const el = screen('music', `${header('Your soundtrack')}
     <div class="seg" role="tablist" id="music-tabs">
       <button class="chip on" role="tab" aria-selected="true" data-tab="main">For you</button>
       <button class="chip" role="tab" aria-selected="false" data-tab="queue">Queue</button>
+      <button class="chip" role="tab" aria-selected="false" data-tab="favs">Favourites</button>
+      <button class="chip" role="tab" aria-selected="false" data-tab="history">History</button>
     </div>
 
     <div id="music-main">
@@ -39,6 +41,8 @@ const el = screen('music', `${header('Your soundtrack')}
       <div id="songs"></div>
     </div>
     <div id="music-queue" hidden></div>
+    <div id="music-favs" hidden></div>
+    <div id="music-history" hidden></div>
   </div>`);
 
 const CACHE_MS = 6 * 60 * 60 * 1000;
@@ -57,7 +61,21 @@ export const trackRow = (t, actions = '') => `
 
 const action = (name, label, ic, filled, extra = '') =>
   `<button class="ctrl-btn small" data-${name} aria-label="${esc(label)}"${extra}>${icon(ic, filled)}</button>`;
-const rowButtons = t => action('queue', `Add ${t.title} to queue`, 'playlist_add');
+const isFav = t => favourites().some(f => f.videoId === t.videoId);
+const favButton = t => {
+  const on = isFav(t);
+  return action('fav', `${on ? 'Remove from' : 'Add to'} favourites: ${t.title}`, 'favorite', on, ` aria-pressed="${on}"`);
+};
+const rowButtons = t => favButton(t) + action('queue', `Add ${t.title} to queue`, 'playlist_add');
+
+const savedList = (list, empty) => (list.length
+  ? `<ul class="tracks">${list.map(t => trackRow(t, rowButtons(t))).join('')}</ul>`
+  : `<p class="error-box">${empty}</p>`);
+
+function renderSaved() {
+  $('#music-favs', el).innerHTML = savedList(favourites(), 'No favourites yet. Tap the heart on a song to keep it here.');
+  $('#music-history', el).innerHTML = savedList(history(), 'Songs you play will appear here.');
+}
 
 function renderQueue() {
   const { queue, index } = player.state;
@@ -124,6 +142,7 @@ function renderNow() {
     b.setAttribute('aria-pressed', player.state[mode]);
   }
   renderQueue();
+  renderSaved();
 }
 
 $('#btn-play', el).addEventListener('click', () => (player.current() ? player.toggle() : songs.length && player.play(songs, 0)));
@@ -145,12 +164,25 @@ $$('.mood-pick .chip', el).forEach(b => b.addEventListener('click', () => {
   selectChip($('.mood-pick', el), b);
   load();
 }));
-$('#songs', el).addEventListener('click', e => {
-  const id = e.target.closest('[data-id]')?.dataset.id;
-  const i = songs.findIndex(t => t.videoId === id);
-  if (e.target.closest('[data-play]')) player.play(songs, i);
-  else if (e.target.closest('[data-queue]')) window.toast(player.enqueue(songs[i]) ? 'Added to queue' : 'Already in the queue');
-});
+/* One handler for the three song lists: play, favourite or queue. */
+const lists = { songs: () => songs, 'music-favs': favourites, 'music-history': history };
+for (const [id, source] of Object.entries(lists)) {
+  $('#' + id, el).addEventListener('click', e => {
+    const row = e.target.closest('[data-id]');
+    if (!row) return;
+    const list = source();
+    const i = list.findIndex(t => t.videoId === row.dataset.id);
+    const track = list[i];
+    if (e.target.closest('[data-play]')) player.play(list.map(({ ts, ...t }) => t), i);
+    else if (e.target.closest('[data-queue]')) window.toast(player.enqueue(track) ? 'Added to queue' : 'Already in the queue');
+    else if (e.target.closest('[data-fav]')) {
+      const { ts, ...clean } = track;
+      window.toast(toggleFavourite(clean) ? 'Added to favourites' : 'Removed from favourites');
+      if (songs.length) renderSongs();
+      renderSaved();
+    }
+  });
+}
 
 player.subscribe(renderNow);
 

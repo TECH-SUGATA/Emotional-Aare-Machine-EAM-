@@ -352,3 +352,5 @@ dialog#crisis::backdrop{background:rgba(0,0,0,.75)}
 .ctrl-btn.small{width:40px;height:40px;flex-shrink:0}
 .track-item .ctrl-btn.on{background:none;color:var(--magenta)}
 #music-tabs{margin:6px 0 10px}
+#music-tabs{gap:6px}#music-tabs .chip{padding:8px 11px;font-size:12px}
+.track-item .ctrl-btn[aria-pressed="true"]{color:var(--magenta)}
