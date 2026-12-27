@@ -1,6 +1,6 @@
 /* Live expression scan (on device) and manual mood choice. */
 import { $, $$, icon, screen, header, onPage } from '../ui.js';
-import { addMood, streak, todayMood } from '../store.js';
+import { addMood, streak } from '../store.js';
 import { MOODS, fromFace, mood, moodChips, selectChip } from '../moods.js';
 
 const FACE_SRC = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
@@ -131,7 +131,6 @@ function show() {
 
 function save(key, source, confidence) {
   addMood(key, source, confidence);
-  window.setMood(key, confidence);
   $('#saved', el).hidden = false;
   $('#saved-text', el).textContent = `Saved: ${MOODS[key].emoji} ${MOODS[key].label}. Check-in streak: ${streak()} ${streak() === 1 ? 'day' : 'days'}.`;
   $('#saved', el).scrollIntoView({ block: 'nearest' });
@@ -147,5 +146,3 @@ $$('.mood-pick .chip', el).forEach(b => b.addEventListener('click', () => {
 onPage('scan', null, stop);
 onPage('scan', () => { $('#saved', el).hidden = true; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && stream) stop(); });
-
-if (todayMood()) window.setMood(todayMood().mood, todayMood().confidence);

@@ -18,42 +18,6 @@
 
 <div class="app">
 
-<!-- ░░ CHAT ░░ -->
-<div class="page" id="page-chat">
-  <div class="phd">
-    <div class="icon-btn" onclick="navigate('home')"><span class="ms">arrow_back</span></div>
-    <span class="phd-title">EAM · Gemini AI</span>
-    <div class="icon-btn" onclick="clearChat()"><span class="ms">delete_sweep</span></div>
-  </div>
-  <div class="chat-body" id="chat-body"></div>
-  <div class="chat-foot">
-    <div class="chat-emo-bar">
-      <span>Mood:</span>
-      <span class="emo-pill-sm" id="chat-emo-pill">—</span>
-      <span style="margin-left:auto">Lang:</span>
-      <select id="chat-lang-sel" onchange="chatLang=this.value" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-d);font-size:11px;font-weight:600;padding:4px 8px;cursor:pointer;margin-left:4px">
-        <option value="auto">Auto</option>
-        <option value="hinglish">Hinglish</option>
-        <option value="hindi">Hindi</option>
-        <option value="english">English</option>
-        <option value="bengali">Bengali</option>
-      </select>
-    </div>
-    <div class="chat-qbtns">
-      <div class="qbtn" onclick="sendQuick('How am I doing today based on my mood?')">How am I doing? 🔍</div>
-      <div class="qbtn" onclick="sendQuick('Suggest a song for my current mood')">Song for me 🎵</div>
-      <div class="qbtn" onclick="sendQuick('I need motivation right now')">Motivate me ⚡</div>
-      <div class="qbtn" onclick="sendQuick('Tell me something uplifting')">Uplift me 💫</div>
-      <div class="qbtn" onclick="sendQuick('Kuch sunao yaar, dil udaas hai')">Dil udaas hai 🥺</div>
-      <div class="qbtn" onclick="sendQuick('What activity would suit my current mood?')">Activity idea 🌿</div>
-    </div>
-    <div class="chat-input-row">
-      <div class="input-wrap no-icon" style="flex:1"><textarea id="chat-input" placeholder="Hindi, English ya Hinglish mein type karo…" rows="1" onkeydown="chatKeyDown(event)" oninput="autoResize(this)"></textarea></div>
-      <button class="send-btn" onclick="sendChat()"><span class="ms mf">send</span></button>
-    </div>
-  </div>
-</div>
-
 <!-- Bottom Nav -->
 <nav id="bottom-nav" aria-label="Main">
   <div class="nav-items">
@@ -76,6 +40,7 @@
 <script type="module" src="js/views/scan.js"></script>
 <script type="module" src="js/views/music.js"></script>
 <script type="module" src="js/views/journal.js"></script>
+<script type="module" src="js/views/chat.js"></script>
 <script type="module" src="js/views/profile.js"></script>
 <script type="module" src="js/views/welcome.js"></script>
 </body>

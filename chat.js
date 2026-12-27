@@ -27,13 +27,29 @@ Your role:
 4. Celebrate positive emotions and gently support difficult ones
 
 You are NOT a therapist. You are a caring, music-loving Indian friend.
+Never diagnose, name a disorder the user may have, or recommend medicine.
 If someone seems seriously distressed, kindly encourage them to speak with someone they trust.
+If someone mentions self-harm, suicide or wanting to die: respond calmly and seriously with no jokes, do not describe any method,
+ask them to call Tele-MANAS 14416 (free, 24x7, India) or 112 if in immediate danger, and to stay with someone they trust.
 
-Always acknowledge the emotion context when provided. Make the user feel truly seen and heard.`;
+Use the mood context when provided, without overstating it. It is only the user's own check-in or a guess from their expression.
+
+End every reply with up to three short replies the user might send next, in the same language, exactly like this:
+[[first|second|third]]`;
+
+const LANGUAGES = {
+  auto: 'Reply in the same language and script the user writes in (Hindi, English, Hinglish or Bengali).',
+  hinglish: 'Reply in Hinglish: Hindi written in Latin letters, mixed naturally with English.',
+  hindi: 'Reply in Hindi, in Devanagari script.',
+  english: 'Reply in English.',
+  bengali: 'Reply in Bengali script.',
+};
 
 function buildHistory(messages) {
-  // Gemini uses 'user' and 'model' roles
-  return messages.slice(0, -1).map(m => ({
+  // Gemini uses 'user' and 'model' roles, and history must start with the user
+  const past = messages.slice(0, -1);
+  while (past.length && past[0].role !== 'user') past.shift();
+  return past.map(m => ({
     role: m.role === 'assistant' || m.role === 'ai' ? 'model' : 'user',
     parts: [{ text: m.content }],
   }));
@@ -43,15 +59,18 @@ function buildHistory(messages) {
 router.post('/', async (req, res) => {
   const { messages, emotion, language = 'auto', stream = true } = req.body;
 
-  if (!messages || !Array.isArray(messages) || messages.length === 0) {
+  const valid = Array.isArray(messages) && messages.length > 0 && messages.length <= 40
+    && messages.every(m => m && typeof m.content === 'string' && m.content.length <= 4000);
+  if (!valid) {
     return res.status(400).json({ error: '`messages` array is required' });
   }
 
   const lastMsg = messages[messages.length - 1];
-  const emotionCtx = emotion
-    ? `[Emotion: dominant="${emotion.dominant}", confidence=${Math.round((emotion.confidence||0.5)*100)}%, language="${language}"]`
-    : '';
-  const userText = emotionCtx ? `${emotionCtx}\n\n${lastMsg.content}` : lastMsg.content;
+  const context = [
+    emotion?.dominant ? `[Mood: ${String(emotion.dominant).slice(0, 30)}]` : '',
+    `[${LANGUAGES[language] || LANGUAGES.auto}]`,
+  ].filter(Boolean).join(' ');
+  const userText = `${context}\n\n${lastMsg.content}`;
 
   if (stream) {
     res.setHeader('Content-Type', 'text/event-stream');
@@ -78,7 +97,7 @@ router.post('/', async (req, res) => {
       res.end();
     } catch (err) {
       console.error('[Chat stream error]', err.message);
-      res.write(`data: ${JSON.stringify({ error: err.message })}\n\n`);
+      res.write(`data: ${JSON.stringify({ error: 'Reply failed' })}\n\n`);
       res.end();
     }
     return;
@@ -95,13 +114,13 @@ router.post('/', async (req, res) => {
     res.json({ role: 'assistant', content: result.response.text() });
   } catch (err) {
     console.error('[Chat error]', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Reply failed' });
   }
 });
 
 /* ── POST /api/chat/suggest ── */
 router.post('/suggest', async (req, res) => {
-  const { emotion, context = '' } = req.body;
+  const { emotion, context = '', language = 'auto' } = req.body;
   if (!emotion) return res.status(400).json({ error: '`emotion` is required' });
 
   try {
@@ -116,13 +135,13 @@ ${context ? `Context: ${context}` : ''}
 
 Write ONE warm short opening message like a caring friend checking in.
 Naturally mention 1 music suggestion (Hindi/Indian preferred) + 1 small activity.
-Max 55 words. Hinglish or English. Be genuine and warm.`;
+Max 55 words. ${LANGUAGES[language] || LANGUAGES.auto} If unsure, use Hinglish. Be genuine and warm. No suggested replies.`;
 
     const result = await model.generateContent(prompt);
     res.json({ suggestion: result.response.text() });
   } catch (err) {
     console.error('[Suggest error]', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Suggestion failed' });
   }
 });
 

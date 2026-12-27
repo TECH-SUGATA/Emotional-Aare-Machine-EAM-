@@ -20,7 +20,6 @@ export function applySettings(s = settings()) {
   $('meta[name="theme-color"]')?.setAttribute('content', bg);
   document.body.classList.toggle('text-large', s.textSize === 'large');
   document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
-  window.applyAppLanguages?.(s);
 }
 
 const options = (map, value) => Object.entries(map).map(([k, v]) => `<option value="${k}"${k === value ? ' selected' : ''}>${v}</option>`).join('');
