@@ -15,7 +15,6 @@ const path      = require('path');
 // ✅ Routes
 const chatRoutes    = require('./chat');
 const musicRoutes   = require('./music');
-const emotionRoutes = require('./emotion');
 
 const app    = express();
 const server = http.createServer(app);
@@ -126,7 +125,6 @@ const musicLimiter = rateLimit({
 /* ─── API Routes (IMPORTANT: BEFORE *) ─── */
 app.use('/api/chat', chatLimiter, chatRoutes);
 app.use('/api/music', musicLimiter, musicRoutes);
-app.use('/api/emotion', emotionRoutes);
 
 /* ─── Health Check ─── */
 app.get('/api/health', (req, res) => {

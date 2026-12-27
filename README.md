@@ -46,7 +46,7 @@
 ├── server.js               Express server (API and frontend files)
 ├── chat.js                 /api/chat
 ├── music.js                /api/music
-├── emotion.js              /api/emotion (not used by the app at present)
+├── LICENSE                 MIT
 ├── package.json
 └── .env.example
 ```
@@ -95,4 +95,6 @@ If you add a new frontend file, list it in `sw.js`. A new file in the repository
 
 If this project is useful to you, star it, fork it or share it.
 
-The author describes this project as open source under the MIT License. A `LICENSE` file has not been added yet.
+## License
+
+[MIT](LICENSE)
