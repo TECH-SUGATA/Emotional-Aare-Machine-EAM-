@@ -1,0 +1,94 @@
+/* Profile and settings. Also applies the saved settings when the app starts. */
+import { $, $$, esc, icon, screen, header, onPage } from '../ui.js';
+import { settings, saveSettings, exportData } from '../store.js';
+
+export const THEMES = {
+  nebula: ['#04060f', '#080d1a', '#00e5ff', '#bf5fff', '#ff2d78'],
+  solar: ['#0f0600', '#1a0d03', '#ffb347', '#ff8a3d', '#ff6b6b'],
+  forest: ['#010a06', '#06160f', '#00f5a0', '#00d4aa', '#7be35f'],
+  rose: ['#0d0208', '#19060f', '#ff6fa5', '#bf5fff', '#ff2d78'],
+  mono: ['#08090c', '#111318', '#e2e8f0', '#a8b4c8', '#cbd5e1'],
+};
+export const MUSIC_LANGS = { hindi: 'Hindi', english: 'English', bengali: 'Bengali', punjabi: 'Punjabi', tamil: 'Tamil', instrumental: 'Instrumental' };
+export const CHAT_LANGS = { auto: 'Auto (match me)', hinglish: 'Hinglish', hindi: 'Hindi', english: 'English', bengali: 'Bengali' };
+
+export function applySettings(s = settings()) {
+  const [bg, bg2, cyan, violet, magenta] = THEMES[s.theme] || THEMES.nebula;
+  const root = document.documentElement.style;
+  Object.entries({ '--bg': bg, '--bg2': bg2, '--cyan': cyan, '--violet': violet, '--magenta': magenta })
+    .forEach(([k, v]) => root.setProperty(k, v));
+  $('meta[name="theme-color"]')?.setAttribute('content', bg);
+  document.body.classList.toggle('text-large', s.textSize === 'large');
+  document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
+  window.applyAppLanguages?.(s);
+}
+
+const options = (map, value) => Object.entries(map).map(([k, v]) => `<option value="${k}"${k === value ? ' selected' : ''}>${v}</option>`).join('');
+const field = (id, label, control) => `<div class="setting"><label for="${id}">${label}</label>${control}</div>`;
+
+const el = screen('profile');
+
+function render() {
+  const s = settings();
+  el.innerHTML = `${header('Profile')}
+  <div class="inner">
+    <div class="prof-top">
+      <div class="prof-av" aria-hidden="true">${esc((s.name || 'E')[0].toUpperCase())}</div>
+      <p class="prof-name">${esc(s.name || 'Friend')}</p>
+      <p class="fine">No account. Everything is stored in this browser.</p>
+    </div>
+    <div class="card">
+      ${field('set-name', 'Your name', `<input id="set-name" maxlength="30" value="${esc(s.name)}" autocomplete="given-name"/>`)}
+      ${field('set-chat', 'Chat language', `<select id="set-chat">${options(CHAT_LANGS, s.chatLang)}</select>`)}
+      ${field('set-music', 'Music language', `<select id="set-music">${options(MUSIC_LANGS, s.musicLang)}</select>`)}
+      ${field('set-size', 'Text size', `<select id="set-size">${options({ normal: 'Normal', large: 'Large' }, s.textSize)}</select>`)}
+      <label class="setting switch"><span>Reduce motion</span><input type="checkbox" id="set-motion"${s.reduceMotion ? ' checked' : ''}/></label>
+    </div>
+    <fieldset class="card themes">
+      <legend>Theme</legend>
+      ${Object.entries(THEMES).map(([k, t]) => `
+        <button class="tsw${k === s.theme ? ' on' : ''}" data-theme="${k}" aria-pressed="${k === s.theme}">
+          <span class="tsw-orb" style="background:linear-gradient(135deg,${t[2]},${t[3]},${t[4]})"></span><span class="tsw-n">${k[0].toUpperCase() + k.slice(1)}</span>
+        </button>`).join('')}
+    </fieldset>
+    <div class="card links" id="profile-links">
+      <button class="row-btn" id="check-server">${icon('dns')}<span><b>Server status</b><small id="server-status">Tap to check chat and music</small></span></button>
+      <button class="row-btn" id="export">${icon('download')}<span><b>Export my data</b><small>Download as a JSON file</small></span></button>
+    </div>
+  </div>`;
+
+  $('#set-name', el).addEventListener('change', e => { saveSettings({ name: e.target.value.trim() }); render(); });
+  $('#set-chat', el).addEventListener('change', e => saveSettings({ chatLang: e.target.value }));
+  $('#set-music', el).addEventListener('change', e => saveSettings({ musicLang: e.target.value }));
+  $('#set-size', el).addEventListener('change', e => saveSettings({ textSize: e.target.value }));
+  $('#set-motion', el).addEventListener('change', e => saveSettings({ reduceMotion: e.target.checked }));
+  $$('[data-theme]', el).forEach(b => b.addEventListener('click', () => {
+    saveSettings({ theme: b.dataset.theme });
+    $$('[data-theme]', el).forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); });
+  }));
+  $('#export', el).addEventListener('click', downloadData);
+  $('#check-server', el).addEventListener('click', checkServer);
+}
+
+export function downloadData() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(exportData(), null, 2)], { type: 'application/json' }));
+  a.download = `eam-mirror-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function checkServer() {
+  const out = $('#server-status', el);
+  out.textContent = 'Checking… a sleeping server can take a minute';
+  try {
+    const d = await (await fetch(`${API_BASE}/api/health`, { signal: AbortSignal.timeout(60000) })).json();
+    out.textContent = `Online. Chat ${d.env.gemini ? 'set up' : 'has no key'}, music ${d.env.youtube ? 'set up' : 'has no key'}.`;
+  } catch {
+    out.textContent = 'Cannot reach the server. Check your internet and try again.';
+  }
+}
+
+document.addEventListener('eam:settings', e => applySettings(e.detail));
+onPage('profile', render);
+applySettings();

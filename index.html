@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+<meta name="theme-color" content="#04060f"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <title>The Mirror — EAM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -33,7 +34,7 @@
   <div class="phd">
     <span class="icon-spacer"></span>
     <span class="phd-title">EAM Scanner</span>
-    <div class="icon-btn" onclick="openC()"><span class="ms">tune</span></div>
+    <button class="icon-btn" onclick="navigate('profile')" aria-label="Settings"><span class="ms" aria-hidden="true">tune</span></button>
   </div>
   <div style="width:100%;max-width:400px">
     <div class="stg">
@@ -105,7 +106,7 @@
   <div class="phd">
     <div class="icon-btn" onclick="navigate('scanner')"><span class="ms">arrow_back</span></div>
     <span class="phd-title">Your Soundtrack</span>
-    <div class="icon-btn" onclick="openC()"><span class="ms">tune</span></div>
+    <button class="icon-btn" onclick="navigate('profile')" aria-label="Settings"><span class="ms" aria-hidden="true">tune</span></button>
   </div>
   <div style="width:100%;max-width:400px">
     <div class="stg">
@@ -226,42 +227,6 @@
   </div>
 </div>
 
-<!-- ░░ PROFILE ░░ -->
-<div class="page" id="page-profile">
-  <div class="phd">
-    <div class="icon-btn" onclick="navigate('scanner')"><span class="ms">arrow_back</span></div>
-    <span class="phd-title">Profile</span>
-    <div class="icon-btn" onclick="openC()"><span class="ms">palette</span></div>
-  </div>
-  <div style="width:100%;max-width:400px">
-    <div class="stg">
-      <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:24px;padding-top:8px">
-        <div class="prof-av-wrap">
-          <div class="prof-av-glow"></div><div class="prof-av-ring"></div>
-          <div class="prof-av-inner" id="av-initials">G</div>
-        </div>
-        <div style="font-family:var(--font-d);font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px" id="prof-name">Guest User</div>
-        <div style="font-size:12px;color:var(--text2);margin-bottom:10px" id="prof-handle">@eam.mirror</div>
-        <div class="pill"><span class="dot"></span>EAM Member · Free</div>
-      </div>
-      <div class="stats-g">
-        <div class="stat-card"><div class="stat-val" style="background:linear-gradient(135deg,var(--cyan),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text" id="stat-scans">0</div><div class="stat-lbl">Scans</div></div>
-        <div class="stat-card"><div class="stat-val" style="color:var(--amber);font-size:13px;padding-top:4px" id="stat-mood">—</div><div class="stat-lbl">Top Mood</div></div>
-        <div class="stat-card"><div class="stat-val" style="color:var(--magenta)" id="stat-songs">0</div><div class="stat-lbl">Played</div></div>
-        <div class="stat-card"><div class="stat-val" style="color:var(--green)" id="stat-ai">—</div><div class="stat-lbl">AI Mode</div></div>
-      </div>
-      <div class="sec-h">28-Day Mood History</div>
-      <div class="mood-g" id="mood-g"></div>
-      <div class="sec-h" style="margin-top:6px">Settings</div>
-      <div class="slist">
-        <div class="si" onclick="openC()"><div class="si-left"><div class="si-ico" style="background:rgba(0,229,255,.1)"><span class="ms mf" style="color:var(--cyan)">palette</span></div><div><div class="si-t">Appearance</div><div class="si-s">Themes &amp; colors</div></div></div><span class="ms" style="color:var(--text3)">chevron_right</span></div>
-        <div class="si" onclick="checkAPI()"><div class="si-left"><div class="si-ico" style="background:rgba(0,245,160,.1)"><span class="ms mf" style="color:var(--green)">api</span></div><div><div class="si-t">API Status</div><div class="si-s" id="api-status">Tap to check</div></div></div><span class="ms" style="color:var(--text3)">chevron_right</span></div>
-        <div class="si" onclick="exportData()"><div class="si-left"><div class="si-ico" style="background:rgba(255,179,71,.1)"><span class="ms mf" style="color:var(--amber)">download</span></div><div><div class="si-t">Export Data</div><div class="si-s">Download mood history</div></div></div><span class="ms" style="color:var(--text3)">chevron_right</span></div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Bottom Nav -->
 <nav id="bottom-nav">
   <div class="nav-items">
@@ -284,27 +249,10 @@
   </div>
 </nav>
 
-<!-- Customizer -->
-<div id="cov" onclick="closeC()"></div>
-<div id="cdrawer">
-  <div class="cd-handle" onclick="closeC()"></div>
-  <div class="cd-h">Customize</div>
-  <div class="cd-sec">
-    <div class="cd-lbl">Theme</div>
-    <div class="theme-g">
-      <div class="tsw on" onclick="setTheme('nebula',this)"><div class="tsw-orb" style="background:linear-gradient(135deg,#00e5ff,#bf5fff,#ff2d78)"></div><div class="tsw-n">Nebula</div></div>
-      <div class="tsw" onclick="setTheme('solar',this)"><div class="tsw-orb" style="background:linear-gradient(135deg,#ffb347,#ff6b35)"></div><div class="tsw-n">Solar</div></div>
-      <div class="tsw" onclick="setTheme('forest',this)"><div class="tsw-orb" style="background:linear-gradient(135deg,#00f5a0,#00d4aa)"></div><div class="tsw-n">Forest</div></div>
-      <div class="tsw" onclick="setTheme('rose',this)"><div class="tsw-orb" style="background:linear-gradient(135deg,#ff2d78,#bf5fff)"></div><div class="tsw-n">Rose</div></div>
-      <div class="tsw" onclick="setTheme('mono',this)"><div class="tsw-orb" style="background:linear-gradient(135deg,#e2e8f0,#475569)"></div><div class="tsw-n">Mono</div></div>
-    </div>
-  </div>
-  <p style="font-family:var(--font-d);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);text-align:center;margin-top:6px;padding-bottom:4px">Tap outside to close</p>
-</div>
-
 </div><!-- .app -->
 <div id="toast"></div>
 <script src="js/app.js"></script>
+<script type="module" src="js/views/profile.js"></script>
 <script type="module" src="js/views/welcome.js"></script>
 </body>
 </html>
