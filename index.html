@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <link rel="stylesheet" href="styles.css"/>
 
 </head>
@@ -20,82 +19,10 @@
 
 <div class="app">
 
-<!-- ░░ SCANNER ░░ -->
-<div class="page" id="page-scanner">
-  <div class="phd">
-    <span class="icon-spacer"></span>
-    <span class="phd-title">EAM Scanner</span>
-    <button class="icon-btn" onclick="navigate('profile')" aria-label="Settings"><span class="ms" aria-hidden="true">tune</span></button>
-  </div>
-  <div style="width:100%;max-width:400px">
-    <div class="stg">
-      <div class="scanner-wrap">
-        <div class="scanner-ring"></div><div class="scanner-ring"></div>
-        <div class="scanner-orb">
-          <video id="scan-video" autoplay muted playsinline></video>
-          <canvas id="scan-canvas"></canvas>
-          <div id="scan-orb-fallback"><span class="ms mf" style="font-size:52px;color:var(--cyan)">face</span></div>
-          <div class="scan-line"></div>
-        </div>
-        <div class="scanner-badge" id="scanner-badge">
-          <div class="scanner-dot"></div><span id="scan-status">Tap to start camera</span>
-        </div>
-      </div>
-
-      <div style="text-align:center;margin-bottom:20px;padding-top:8px">
-        <h2 style="font-family:var(--font-d);font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px" id="scan-emotion-name">Ready to Scan</h2>
-        <p style="color:var(--text2);font-size:13px" id="scan-tagline">Point your camera at your face</p>
-      </div>
-
-      <div class="cam-ctrl">
-        <div class="cam-btn" id="cam-toggle-btn" onclick="toggleCamera()"><span class="ms">videocam</span>Start Camera</div>
-        <div class="cam-btn" id="cam-snap-btn" onclick="analyzeEmotion()"><span class="ms">analytics</span>Analyze Now</div>
-      </div>
-
-      <!-- Emotion card -->
-      <div class="emotion-card" style="--ec-c1:var(--cyan);--ec-color:var(--cyan)">
-        <div class="ec-head">
-          <div>
-            <div class="ec-label">Dominant Emotion</div>
-            <div class="ec-name" id="ec-name">😊 Joy &amp; Elation</div>
-          </div>
-          <div class="ec-val" id="ec-pct">0%</div>
-        </div>
-        <div class="ec-bar-bg"><div class="ec-bar-fill" id="ec-bar" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--violet))"></div></div>
-        <div class="ec-sub-grid">
-          <div class="ec-sub-item"><div class="s-label">😢 Sad</div><div class="s-val" style="color:#60a5fa" id="em1">0%</div><div class="ec-bar-bg" style="margin-top:5px"><div class="ec-bar-fill" id="eb1" style="width:0%;background:#60a5fa"></div></div></div>
-          <div class="ec-sub-item"><div class="s-label">😠 Angry</div><div class="s-val" style="color:var(--magenta)" id="em2">0%</div><div class="ec-bar-bg" style="margin-top:5px"><div class="ec-bar-fill" id="eb2" style="width:0%;background:var(--magenta)"></div></div></div>
-          <div class="ec-sub-item"><div class="s-label">😨 Fearful</div><div class="s-val" style="color:var(--violet)" id="em3">0%</div><div class="ec-bar-bg" style="margin-top:5px"><div class="ec-bar-fill" id="eb3" style="width:0%;background:var(--violet)"></div></div></div>
-          <div class="ec-sub-item"><div class="s-label">😲 Surprised</div><div class="s-val" style="color:var(--amber)" id="em4">0%</div><div class="ec-bar-bg" style="margin-top:5px"><div class="ec-bar-fill" id="eb4" style="width:0%;background:var(--amber)"></div></div></div>
-        </div>
-        <p style="font-size:11px;color:var(--text3);margin-top:8px;text-align:right;font-family:var(--font-d)" id="ec-meta">Awaiting detection…</p>
-      </div>
-
-      <!-- Language selector -->
-      <div style="font-family:var(--font-d);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px">Music Language</div>
-      <div class="lang-chips">
-        <div class="lang-chip active" onclick="setLang(this,'hindi')">🇮🇳 Hindi</div>
-        <div class="lang-chip" onclick="setLang(this,'bengali')">🎵 Bengali</div>
-        <div class="lang-chip" onclick="setLang(this,'punjabi')">🎤 Punjabi</div>
-        <div class="lang-chip" onclick="setLang(this,'tamil')">🎭 Tamil</div>
-        <div class="lang-chip" onclick="setLang(this,'english')">🎸 English</div>
-        <div class="lang-chip" onclick="setLang(this,'instrumental')">🎷 Instrumental</div>
-      </div>
-
-      <button class="btn btn-primary" style="margin-top:4px" onclick="navigate('music');rip(event,this)">
-        <span class="ms mf">queue_music</span>Find My Soundtrack
-      </button>
-      <button class="btn btn-secondary" style="margin-top:10px" onclick="navigate('chat');rip(event,this)">
-        <span class="ms">smart_toy</span>Talk to Gemini AI
-      </button>
-    </div>
-  </div>
-</div>
-
 <!-- ░░ MUSIC ░░ -->
 <div class="page" id="page-music">
   <div class="phd">
-    <div class="icon-btn" onclick="navigate('scanner')"><span class="ms">arrow_back</span></div>
+    <div class="icon-btn" onclick="navigate('scan')"><span class="ms">arrow_back</span></div>
     <span class="phd-title">Your Soundtrack</span>
     <button class="icon-btn" onclick="navigate('profile')" aria-label="Settings"><span class="ms" aria-hidden="true">tune</span></button>
   </div>
@@ -134,7 +61,7 @@
       <!-- Mood context -->
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:12px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.13);margin-bottom:16px">
         <div style="font-family:var(--font-d);font-size:11px;font-weight:600;color:var(--text2)">Mood: <span style="color:var(--cyan)" id="music-mood-label">Joy</span></div>
-        <div class="link" style="font-size:11px" onclick="navigate('scanner')">Re-scan →</div>
+        <div class="link" style="font-size:11px" onclick="navigate('scan')">Re-scan →</div>
       </div>
 
       <!-- Language filter -->
@@ -159,7 +86,7 @@
 <!-- ░░ CHAT ░░ -->
 <div class="page" id="page-chat">
   <div class="phd">
-    <div class="icon-btn" onclick="navigate('scanner')"><span class="ms">arrow_back</span></div>
+    <div class="icon-btn" onclick="navigate('scan')"><span class="ms">arrow_back</span></div>
     <span class="phd-title">EAM · Gemini AI</span>
     <div class="icon-btn" onclick="clearChat()"><span class="ms">delete_sweep</span></div>
   </div>
@@ -195,7 +122,7 @@
 <!-- ░░ JOURNAL ░░ -->
 <div class="page" id="page-journal">
   <div class="phd">
-    <div class="icon-btn" onclick="navigate('scanner')"><span class="ms">arrow_back</span></div>
+    <div class="icon-btn" onclick="navigate('scan')"><span class="ms">arrow_back</span></div>
     <span class="phd-title">Mood Journal</span>
     <div class="icon-btn"><span class="ms">edit_note</span></div>
   </div>
@@ -221,7 +148,7 @@
 <!-- Bottom Nav -->
 <nav id="bottom-nav" aria-label="Main">
   <div class="nav-items">
-    <button class="nav-item" id="ni-scanner" onclick="navigate('scanner')"><span class="ms" aria-hidden="true">home</span><span class="nav-label">Home</span></button>
+    <button class="nav-item" id="ni-scan" onclick="navigate('scan')"><span class="ms" aria-hidden="true">home</span><span class="nav-label">Home</span></button>
     <button class="nav-item" id="ni-chat" onclick="navigate('chat')"><span class="ms" aria-hidden="true">forum</span><span class="nav-label">Chat</span></button>
     <button class="nav-item" id="ni-music" onclick="navigate('music')"><span class="nav-center-btn"><span class="ms mf" aria-hidden="true">music_note</span></span><span class="nav-label">Music</span></button>
     <button class="nav-item" id="ni-journal" onclick="navigate('journal')"><span class="ms" aria-hidden="true">book_2</span><span class="nav-label">Journal</span></button>
@@ -234,6 +161,7 @@
 <div id="offline-bar" role="status" hidden>You are offline. Saved data still works; chat and music need internet.</div>
 <script src="js/app.js"></script>
 <script type="module" src="js/a11y.js"></script>
+<script type="module" src="js/views/scan.js"></script>
 <script type="module" src="js/views/profile.js"></script>
 <script type="module" src="js/views/welcome.js"></script>
 </body>

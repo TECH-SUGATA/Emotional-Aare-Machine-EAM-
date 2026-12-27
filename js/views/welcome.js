@@ -70,7 +70,7 @@ $('#allow-cam', el).addEventListener('click', async e => {
 $('#finish', el).addEventListener('click', () => {
   saveSettings({ name: $('#welcome-name', el).value.trim() || settings().name });
   write('onboarded', true);
-  window.navigate('scanner');
+  window.navigate('scan');
 });
 
-window.navigate(read('onboarded', false) ? 'scanner' : 'welcome');
+window.navigate(read('onboarded', false) ? 'scan' : 'welcome');

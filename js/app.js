@@ -19,8 +19,7 @@ const S = {
   repeat:     false,
   chatMsgs:   [],
   journal:    JSON.parse(localStorage.getItem('eam_journal')||'[]'),
-  scans:      +localStorage.getItem('eam_scans')||0,
-  songs:      +localStorage.getItem('eam_songs')||0,
+    songs:      +localStorage.getItem('eam_songs')||0,
   liked:      new Set(JSON.parse(localStorage.getItem('eam_liked')||'[]')),
   cameraOn:   false,
   faceLoaded: false,
@@ -59,89 +58,6 @@ resizeBg();window.addEventListener('resize',resizeBg);
   particles.forEach(p=>{p.update();p.draw()});
   requestAnimationFrame(bgLoop);
 })();
-
-/* ══════════════════════════════
-   FACE-API EMOTION DETECTION
-══════════════════════════════ */
-const MODELS_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
-let detLoop=null,vidEl,canEl;
-
-/* Models download the first time the camera is used, so the app opens at once. */
-let faceLoading=null;
-function loadFaceModels(){
-  faceLoading ||= (async()=>{
-    await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(MODELS_URL),faceapi.nets.faceExpressionNet.loadFromUri(MODELS_URL)]);
-    S.faceLoaded=true;
-  })().catch(e=>{faceLoading=null;throw e;});
-  return faceLoading;
-}
-async function toggleCamera(){S.cameraOn?stopCam():await startCam()}
-async function startCam(){
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{width:240,height:240,facingMode:'user'}});
-    vidEl=document.getElementById('scan-video');canEl=document.getElementById('scan-canvas');
-    vidEl.srcObject=stream;await vidEl.play();
-    S.cameraOn=true;
-    document.getElementById('scan-orb-fallback').style.display='none';
-    const btn=document.getElementById('cam-toggle-btn');
-    if(btn){btn.innerHTML='<span class="ms">videocam_off</span>Stop Camera';btn.classList.add('on');}
-    setText('scan-status','Camera Active');
-    setText('scan-status','Loading face model…');
-    loadFaceModels().then(()=>{if(S.cameraOn){setText('scan-status','Looking for your face…');startDetLoop();}})
-      .catch(()=>{setText('scan-status','Face model unavailable');toast('Could not load the face model. Check your internet.');});
-  }catch(e){toast('Camera denied — demo mode active');document.getElementById('scan-orb-fallback').style.display='flex';runDemo();}
-}
-function stopCam(){
-  vidEl?.srcObject?.getTracks().forEach(t=>t.stop());
-  if(vidEl)vidEl.srcObject=null;
-  S.cameraOn=false;if(detLoop){clearInterval(detLoop);detLoop=null;}
-  const btn=document.getElementById('cam-toggle-btn');
-  if(btn){btn.innerHTML='<span class="ms">videocam</span>Start Camera';btn.classList.remove('on');}
-  document.getElementById('scan-orb-fallback').style.display='flex';
-}
-function startDetLoop(){
-  if(detLoop)clearInterval(detLoop);
-  detLoop=setInterval(async()=>{
-    if(!vidEl||vidEl.readyState!==4)return;
-    try{const r=await faceapi.detectSingleFace(vidEl,new faceapi.TinyFaceDetectorOptions({scoreThreshold:.3})).withFaceExpressions();if(r)onDetection(r);else setText('scan-status','No face — move closer');}catch(e){}
-  },900);
-}
-function onDetection(r){
-  const exp=r.expressions,dom=Object.entries(exp).sort((a,b)=>b[1]-a[1])[0];
-  S.emotion={dominant:dom[0],confidence:dom[1],emotions:exp};
-  updateEmotionUI(exp,dom[0],dom[1]);
-  setText('scan-status','Face detected ✓');
-  S.scans++;localStorage.setItem('eam_scans',S.scans);
-}
-function updateEmotionUI(exp,dom,conf){
-  const pct=Math.round(conf*100);
-  const emap={happy:{n:'😊 Joy & Elation',c:'var(--cyan)'},sad:{n:'😢 Sadness',c:'#60a5fa'},angry:{n:'😠 Anger',c:'var(--magenta)'},fearful:{n:'😨 Fear',c:'var(--violet)'},disgusted:{n:'🤢 Disgust',c:'#84cc16'},surprised:{n:'😲 Surprise',c:'var(--amber)'},neutral:{n:'😐 Neutral',c:'var(--text2)'}};
-  const info=emap[dom]||emap.neutral;
-  setText('ec-name',info.n);
-  setText('scan-emotion-name',info.n.split(' ').slice(1).join(' ')||dom);
-  setText('scan-tagline',`Confidence: ${pct}%`);
-  setText('ec-pct',pct+'%');setBar('ec-bar',pct);
-  ['sad','angry','fearful','surprised'].forEach((e,i)=>{const v=Math.round((exp[e]||0)*100);setText(`em${i+1}`,v+'%');setBar(`eb${i+1}`,v);});
-  setText('ec-meta',`Confidence: ${pct}% · ${new Date().toLocaleTimeString()}`);
-  setText('chat-emo-pill',dom[0].toUpperCase()+dom.slice(1));
-}
-function analyzeEmotion(){
-  if(!S.cameraOn){toast('Start camera first!');return;}
-  if(!S.faceLoaded){runDemo();toast('Demo analysis ✓');return;}
-  if(vidEl&&vidEl.readyState===4){faceapi.detectSingleFace(vidEl,new faceapi.TinyFaceDetectorOptions({scoreThreshold:.3})).withFaceExpressions().then(r=>{if(r){onDetection(r);toast('Emotion captured! ✓');}else toast('No face detected');});}
-}
-function runDemo(){
-  const demos=[
-    {dom:'happy',exp:{happy:.82,sad:.02,angry:.01,fearful:.01,disgusted:.01,surprised:.08,neutral:.05}},
-    {dom:'sad',exp:{happy:.05,sad:.74,angry:.08,fearful:.06,disgusted:.02,surprised:.02,neutral:.03}},
-    {dom:'neutral',exp:{happy:.15,sad:.08,angry:.05,fearful:.05,disgusted:.02,surprised:.05,neutral:.60}},
-    {dom:'surprised',exp:{happy:.12,sad:.04,angry:.06,fearful:.08,disgusted:.01,surprised:.65,neutral:.04}},
-  ];
-  const d=demos[~~(Math.random()*demos.length)];
-  S.emotion={dominant:d.dom,confidence:d.exp[d.dom],emotions:d.exp};
-  updateEmotionUI(d.exp,d.dom,d.exp[d.dom]);
-  setText('scan-status','Demo mode');
-}
 
 /* ══════════════════════════════
    YOUTUBE PLAYER
@@ -219,7 +135,7 @@ async function loadMusic(emotion,language){
   const tlist=document.getElementById('tlist'),lbl=document.getElementById('tlist-lbl');
   if(tlist)tlist.innerHTML='<div class="ldr"><span class="ms ldr-spin">refresh</span>Finding your soundtrack…</div>';
   if(lbl)lbl.textContent='Loading…';
-  const emap={happy:'happy',sad:'sad',angry:'angry',fearful:'anxious',surprised:'happy',disgusted:'angry',neutral:'neutral',calm:'calm'};
+  const emap={happy:'happy',sad:'sad',angry:'angry',anxious:'anxious',surprised:'happy',disgusted:'angry',neutral:'neutral',calm:'calm',energetic:'energetic',romantic:'romantic'};
   const emo=emap[emotion]||'neutral';
   setText('music-mood-label',emotion[0].toUpperCase()+emotion.slice(1));
   try{
@@ -347,7 +263,7 @@ async function loadAISuggestion(){
 /* ══════════════════════════════
    NAVIGATION
 ══════════════════════════════ */
-const NAV_PAGES=['scanner','music','chat','journal','profile'];
+const NAV_PAGES=['scan','music','chat','journal','profile'];
 function navigate(pageId){
   const cur=document.querySelector('.page.active'),next=document.getElementById('page-'+pageId);
   if(!next||cur===next)return;
@@ -368,13 +284,6 @@ function navigate(pageId){
   if(pageId==='music'){initYT();loadMusic(S.emotion.dominant||'happy',S.lang);}
   if(pageId==='chat'){setText('chat-emo-pill',S.emotion.dominant?(S.emotion.dominant[0].toUpperCase()+S.emotion.dominant.slice(1)):'—');if(!document.getElementById('chat-body').children.length)setTimeout(loadAISuggestion,400);}
   if(pageId==='journal')initJournal();
-}
-
-/* ── LANG ── */
-function setLang(el,lang){
-  S.lang=lang;
-  document.querySelectorAll('.lang-chip').forEach(c=>c.classList.remove('active'));
-  el.classList.add('active');toast(`Music language: ${lang}`);
 }
 
 /* ── JOURNAL ── */
@@ -429,5 +338,7 @@ function toast(msg){const el=document.getElementById('toast');el.textContent=msg
 function applyAppLanguages(s){
   S.lang=s.musicLang;chatLang=s.chatLang;
   const sel=document.getElementById('chat-lang-sel');if(sel)sel.value=s.chatLang;
-  document.querySelectorAll('.lang-chip').forEach(c=>c.classList.toggle('active',c.getAttribute('onclick').includes(`'${s.musicLang}'`)));
 }
+
+/* The mood saved on the scan screen drives music, chat and journal. */
+function setMood(m,confidence){S.emotion={dominant:m,confidence:confidence??1,emotions:{}};}

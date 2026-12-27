@@ -18,7 +18,7 @@ export function screen(name, html) {
   return el;
 }
 
-export const header = (title, back = 'scanner') => `
+export const header = (title, back = 'scan') => `
   <header class="phd">
     <button class="icon-btn" data-go="${back}" aria-label="Back">${icon('arrow_back')}</button>
     <h1 class="phd-title">${esc(title)}</h1>
