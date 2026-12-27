@@ -339,3 +339,17 @@ dialog#crisis{margin:auto;width:min(360px,92vw);background:var(--bg2);color:var(
 dialog#crisis::backdrop{background:rgba(0,0,0,.75)}
 #crisis .btn,.crisis-card .btn{width:100%;margin-top:12px;text-decoration:none}
 .entry-tags{display:block;margin-top:6px;font-size:12px;color:var(--text2)}
+
+/* ══════════════════════════════
+   STREAK
+══════════════════════════════ */
+.streak{margin-top:14px}
+.streak-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.streak-top p{display:flex;align-items:center;gap:6px}
+.streak-top b{font:800 22px var(--font-d)}
+.streak-top .ms{color:var(--amber)}
+.streak-top .btn{width:auto}
+.week{display:flex;justify-content:space-between;list-style:none;margin-top:14px}
+.week li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.week i{width:28px;height:28px;border-radius:50%;border:2px solid var(--border2)}
+.week li.on i{background:linear-gradient(135deg,var(--cyan),var(--violet));border-color:transparent}
