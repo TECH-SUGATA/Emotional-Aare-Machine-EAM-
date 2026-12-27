@@ -18,7 +18,6 @@ const S = {
   shuffle:    false,
   repeat:     false,
   chatMsgs:   [],
-  journal:    JSON.parse(localStorage.getItem('eam_journal')||'[]'),
     songs:      +localStorage.getItem('eam_songs')||0,
   liked:      new Set(JSON.parse(localStorage.getItem('eam_liked')||'[]')),
   cameraOn:   false,
@@ -28,7 +27,7 @@ const S = {
 };
 localStorage.setItem('eam_sid', S.sid);
 function genId(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
-let chatLang='auto', musicLangFilter='all', moodTagsBuilt=false, moodGridBuilt=false;
+let chatLang='auto', musicLangFilter='all', moodTagsBuilt=false;
 
 /* ══════════════════════════════
    AURORA BG CANVAS
@@ -283,46 +282,6 @@ function navigate(pageId){
   // Page init
   if(pageId==='music'){initYT();loadMusic(S.emotion.dominant||'happy',S.lang);}
   if(pageId==='chat'){setText('chat-emo-pill',S.emotion.dominant?(S.emotion.dominant[0].toUpperCase()+S.emotion.dominant.slice(1)):'—');if(!document.getElementById('chat-body').children.length)setTimeout(loadAISuggestion,400);}
-  if(pageId==='journal')initJournal();
-}
-
-/* ── JOURNAL ── */
-const jTags=[{l:'😊 Joyful',c:'#00e5ff'},{l:'😌 Calm',c:'#00f5a0'},{l:'⚡ Energised',c:'#ffb347'},{l:'🔮 Focused',c:'#bf5fff'},{l:'💫 Inspired',c:'#ff2d78'},{l:'😔 Melancholic',c:'#64748b'},{l:'😤 Frustrated',c:'#ef4444'},{l:'🥰 Grateful',c:'#f97316'}];
-let selTags=[];
-function initJournal(){
-  setText('journal-date','Today · '+new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'}));
-  buildMoodTags();renderJournalEntries();
-}
-function buildMoodTags(){
-  const el=document.getElementById('mood-tags');if(!el||moodTagsBuilt)return;moodTagsBuilt=true;
-  el.innerHTML='<span style="font-size:11px;color:var(--text2);align-self:center;font-family:var(--font-d);font-weight:600">Tag:</span>';
-  jTags.forEach(({l,c})=>{
-    const d=document.createElement('div');
-    d.style.cssText=`display:inline-flex;align-items:center;padding:5px 12px;border-radius:99px;font-family:var(--font-d);font-size:11px;font-weight:700;cursor:pointer;border:1px solid;color:${c};border-color:${c}40;background:${c}15;transition:all .18s;margin-top:4px`;
-    d.textContent=l;
-    d.onclick=function(){const a=this.dataset.a==='1';this.dataset.a=a?'':'1';this.style.background=a?`${c}15`:`${c}33`;if(a)selTags=selTags.filter(x=>x!==l);else selTags.push(l);};
-    el.appendChild(d);
-  });
-}
-function saveJournalEntry(){
-  const text=document.getElementById('journal-text')?.value.trim();
-  if(!text){toast('Write something first!');return;}
-  S.journal.unshift({id:Date.now(),date:new Date().toISOString(),text,tags:[...selTags],emotion:S.emotion.dominant,confidence:S.emotion.confidence});
-  localStorage.setItem('eam_journal',JSON.stringify(S.journal.slice(0,100)));
-  document.getElementById('journal-text').value='';selTags=[];
-  document.querySelectorAll('#mood-tags [data-a="1"]').forEach(el=>{el.dataset.a='';const c=el.style.color;el.style.background=`${c}15`;});
-  renderJournalEntries();toast('Entry saved ✓');
-}
-function renderJournalEntries(){
-  const el=document.getElementById('journal-entries');if(!el)return;
-  const entries=S.journal.slice(0,10);
-  if(!entries.length){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">No entries yet — write your first! ✍️</div>';return;}
-  const ec={happy:'#ffb347',sad:'#60a5fa',angry:'#ff2d78',fearful:'#bf5fff',neutral:'#8892aa',disgusted:'#84cc16',surprised:'#ffb347'};
-  el.innerHTML=entries.map(e=>{
-    const d=new Date(e.date),ds=d.toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'});
-    const c=ec[e.emotion]||'#8892aa';
-    return`<div class="journal-entry"><div class="je-top"><span class="je-date">${ds}</span><span class="je-mood" style="--jm-bg:${c}18;--jm-c:${c}">${(e.emotion||'neutral')[0].toUpperCase()+(e.emotion||'neutral').slice(1)} ${~~((e.confidence||.5)*100)}%</span></div><p class="je-text">${esc(e.text)}</p></div>`;
-  }).join('');
 }
 
 /* ── Utils ── */

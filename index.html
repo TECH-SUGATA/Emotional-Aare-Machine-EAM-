@@ -119,32 +119,6 @@
   </div>
 </div>
 
-<!-- ░░ JOURNAL ░░ -->
-<div class="page" id="page-journal">
-  <div class="phd">
-    <div class="icon-btn" onclick="navigate('home')"><span class="ms">arrow_back</span></div>
-    <span class="phd-title">Mood Journal</span>
-    <div class="icon-btn"><span class="ms">edit_note</span></div>
-  </div>
-  <div style="width:100%;max-width:400px">
-    <div class="stg">
-      <div class="journal-prompt">
-        <div style="font-family:var(--font-d);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px" id="journal-date">Today</div>
-        <div style="font-family:var(--font-d);font-size:18px;font-weight:700;margin-bottom:12px">How are you feeling?</div>
-        <div class="input-wrap no-icon">
-          <textarea id="journal-text" rows="3" placeholder="Yeh tumhara space hai — freely likhon…" style="padding:14px 16px;line-height:1.6"></textarea>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap" id="mood-tags"></div>
-        <button class="btn btn-primary btn-sm" style="margin-top:16px;width:auto" onclick="saveJournalEntry();rip(event,this)">
-          <span class="ms mf">save</span>Save Entry
-        </button>
-      </div>
-      <div class="sec-h">Past Entries</div>
-      <div id="journal-entries"></div>
-    </div>
-  </div>
-</div>
-
 <!-- Bottom Nav -->
 <nav id="bottom-nav" aria-label="Main">
   <div class="nav-items">
@@ -163,6 +137,7 @@
 <script type="module" src="js/a11y.js"></script>
 <script type="module" src="js/views/home.js"></script>
 <script type="module" src="js/views/scan.js"></script>
+<script type="module" src="js/views/journal.js"></script>
 <script type="module" src="js/views/profile.js"></script>
 <script type="module" src="js/views/welcome.js"></script>
 </body>
