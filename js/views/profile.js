@@ -2,6 +2,7 @@
 import { $, $$, esc, icon, screen, header, onPage } from '../ui.js';
 import { settings, saveSettings, exportData } from '../store.js';
 import { showCrisisHelp } from '../safety.js';
+import { API } from '../api.js';
 
 export const THEMES = {
   nebula: ['#04060f', '#080d1a', '#00e5ff', '#bf5fff', '#ff2d78'],
@@ -86,7 +87,7 @@ async function checkServer() {
   const out = $('#server-status', el);
   out.textContent = 'Checking… a sleeping server can take a minute';
   try {
-    const d = await (await fetch(`${API_BASE}/api/health`, { signal: AbortSignal.timeout(60000) })).json();
+    const d = await (await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(60000) })).json();
     out.textContent = `Online. Chat ${d.env.gemini ? 'set up' : 'has no key'}, music ${d.env.youtube ? 'set up' : 'has no key'}.`;
   } catch {
     out.textContent = 'Cannot reach the server. Check your internet and try again.';

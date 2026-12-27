@@ -1,5 +1,5 @@
 /* What is stored, what leaves the device, and delete-my-data. */
-import { $, esc, icon, screen, header, onPage } from '../ui.js';
+import { $, icon, screen, header, onPage } from '../ui.js';
 import { moods, journal, favourites, history, checkins, wipeData } from '../store.js';
 import { downloadData } from './profile.js';
 

@@ -1,109 +1,98 @@
 <div align="center">
 
 # 🪞 Emotional Aware Machine (EAM)
-**Emotion → Intelligence → Music**
 
-*An intelligent digital companion that understands your soul through your expressions.*
+**A mood companion: check in, listen, talk, write, breathe.**
 
-[![GitHub Stars](https://img.shields.io/github/stars/TECH-SUGATA/Emotional-Aare-Machine-EAM-?style=for-the-badge&color=ffd700)](https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![JS](https://img.shields.io/badge/Language-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)]()
-[![AI](https://img.shields.io/badge/AI-Gemini_2.5_Flash-orange?style=for-the-badge&logo=google-gemini)]()
-
-[**Explore Live Demo 🌐**](https://tech-sugata.github.io/Emotional-Aare-Machine-EAM-/) • [**Report Bug 🐛**](https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues) • [**Request Feature 💡**](https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues)
-
----
-
-"The machine doesn't just listen to your commands; it understands your heart."
+[Live demo](https://tech-sugata.github.io/Emotional-Aare-Machine-EAM-/) • [Report a bug](https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues) • [Request a feature](https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues)
 
 </div>
 
-## 📖 What is EAM?
-**Emotional Aware Machine (EAM)** is a cutting-edge digital ecosystem designed to harmonize technology with human emotion. It leverages real-time facial recognition and generative AI to interpret your mood and curate a personalized environment through music and interactive conversation. 
+> EAM is a wellbeing companion, not a medical tool. It does not diagnose or treat anything.
+> In India, Tele-MANAS (14416) offers free 24×7 mental health support. In an emergency call 112.
 
-Whether you're feeling joyful, stressed, or contemplative, EAM adapts to your vibe in real-time.
+## Features
 
----
+- Onboarding that explains camera use before asking for permission
+- Home screen with today's mood and quick actions
+- Facial expression scan on the device (`face-api.js`), or manual mood choice
+- AI chat (Gemini) in Hindi, English, Hinglish or Bengali, with suggested replies and crisis help
+- Song recommendations by mood and language, played with the YouTube player
+- Play, pause, next, previous, shuffle, repeat, queue, favourites and history
+- Mood journal, daily check-in streak, weekly and monthly charts
+- Breathing patterns and a grounding exercise
+- Five themes, text size and reduced-motion settings
+- Privacy screen with data export and delete
+- Installable web app with offline support
 
-## ⚡ The Experience Flow
-1. **Perception:** Camera feed detects facial micro-expressions using `face-api.js`.
-2. **Cognition:** **Gemini 2.5 Flash** processes the emotional data to understand your context.
-3. **Response:** A curated YouTube soundtrack and AI-driven chat response are generated instantly.
+## Project structure
 
----
-
-## 🚀 Key Features
-
-* **😊 Emotion Intelligence:** On-device facial emotion recognition. Fast, private, and runs directly in the browser.
-* **🤖 AI Companion:** High-level conversational AI supporting Hindi, English, and Hinglish.
-* **🎵 Smart Music Engine:** Dynamic music curation across various genres (Hindi, Bengali, English, etc.) based on emotional valence.
-* **🎭 Adaptive UI:** A premium "Mirror" interface that shifts its theme and visual accents based on your detected mood.
-* **📓 Mood Journal:** Track your emotional journey over time with a lightweight, private logging system.
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | HTML5, CSS3 (Premium Dark Theme), JavaScript (ES6+) |
-| **Emotion Engine** | `face-api.js` (TensorFlow.js) |
-| **Intelligence** | Google Gemini 2.5 Flash API |
-| **Music Integration** | YouTube Data API & IFrame Player |
-| **Backend** | Node.js + Express |
-
----
-
-## 📂 Project Structure
 ```text
-eam-mirror/
-├── 📂 backend/
-│   ├── server.js        # Express Core
-│   ├── 📂 routes/       # API endpoints (Gemini AI, YouTube Data)
-│   └── 📂 services/     # WebSocket & Logic handlers
-└── 📂 frontend/
-    ├── index.html       # Adaptive UI Shell
-    └── 📂 js/           # app.js & Emotion detection logic
+├── index.html              App shell
+├── styles.css              All styles
+├── offline.html            Shown when nothing can be loaded offline
+├── manifest.webmanifest    Install information
+├── sw.js                   Service worker (offline cache)
+├── icons/                  App icons
+├── js/
+│   ├── app.js              Background, navigation, toasts
+│   ├── store.js            Data kept in the browser
+│   ├── api.js              Backend requests and error messages
+│   ├── player.js           YouTube player and queue
+│   ├── moods.js            Mood list
+│   ├── safety.js           Crisis phrase check and help
+│   ├── ui.js, a11y.js, pwa.js
+│   └── views/              One file per screen
+├── server.js               Express server (API and frontend files)
+├── chat.js                 /api/chat
+├── music.js                /api/music
+├── emotion.js              /api/emotion (not used by the app at present)
+├── package.json
+└── .env.example
+```
 
+## Run it locally
 
-2. Setup Environment
-Go to the backend folder and install dependencies:
-cd backend
+Requires Node.js 18 or newer, plus free API keys for [Gemini](https://aistudio.google.com) and the [YouTube Data API v3](https://console.developers.google.com).
+
+```bash
+git clone https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-.git
+cd Emotional-Aare-Machine-EAM-
 npm install
-cp .env.example .env
-Note: Open the .env file and add your GEMINI_API_KEY and YOUTUBE_API_KEY.
-
-3. Launch
+cp .env.example .env     # then add your keys to .env
 npm start
+```
 
-Open your browser to http://localhost:3000 to start the experience.
-📁 Project Structure
+Open http://localhost:3000. The camera works on `localhost` or HTTPS only.
 
-eam-mirror/
-├── 📂 backend/
-│   ├── server.js        # Express server core
-│   ├── 📂 routes/       # API endpoints (AI Chat, Music, Emotion)
-│   └── 📂 services/     # WebSocket & Business logic
-└── 📂 frontend/
-    ├── index.html       # Adaptive UI shell
-    └── 📂 js/           # app.js & Emotion engine logic
+Never commit `.env`. The server only serves the frontend files it lists, so `.env` and backend code are not downloadable from it.
 
-🌱 Roadmap
-[ ] Phase 1: Spotify & Apple Music API integration for high-quality streaming.
-[ ] Phase 2: Advanced Emotion Analytics Dashboard for trend tracking.
-[ ] Phase 3: Multi-modal support (Voice tone analysis).
-[ ] Phase 4: Mobile-native version for Android and iOS.
+## Deploying
 
+- **Frontend:** GitHub Pages can serve this repository from the root of `main`.
+- **Backend:** pages on `github.io` call the backend URL set in `js/api.js`. Change it if you host your own.
+- **Backend settings:** `GEMINI_API_KEY`, `YOUTUBE_API_KEY`, and optionally `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `ALLOWED_ORIGINS` (for example `https://tech-sugata.github.io`) and `PORT`.
 
-👨‍💻 Developed By
-Sugata Nayak
-Full Stack Developer • AI/ML Builder
+If you add a new frontend file, list it in `sw.js`. A new file in the repository root must also be listed in `server.js`.
 
+## Privacy
 
-🌟 Show Your Support
-If this project resonates with you:
-Star the repository to show your appreciation.
-Fork the project to build your own version.
-Share the project with friends or on social media.
-License: Open-source and available for innovation under the MIT License
+- Camera video is analysed on the device and never uploaded or saved.
+- Moods, journal, favourites, history and settings stay in the browser (`localStorage`). There is no account or database.
+- Chat messages and today's mood go to Google Gemini. On the free tier Google may use them and human reviewers may read them, and users must be 18 or older. Check the [current terms](https://ai.google.dev/gemini-api/terms), including the rules for the UK and Europe, before sharing your app.
+- Music searches go to YouTube. Fonts and the face model load from Google Fonts and jsDelivr.
 
+## Limits
+
+- The free YouTube API tier allows about 100 searches a day. One new mood and language choice uses up to 4. Results are cached.
+- Music pauses when you leave the Music screen, because YouTube's player must stay visible.
+- Expression detection is a guess and can be wrong. So can the AI and the crisis phrase check.
+- Free backend hosts may sleep when idle, so the first request can take a minute.
+
+## Developed by
+
+**Sugata Nayak**, Full Stack Developer and AI/ML Builder.
+
+If this project is useful to you, star it, fork it or share it.
+
+The author describes this project as open source under the MIT License. A `LICENSE` file has not been added yet.
