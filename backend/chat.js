@@ -34,6 +34,12 @@ ask them to call Tele-MANAS 14416 (free, 24x7, India) or 112 if in immediate dan
 
 Use the mood context when provided, without overstating it. It is only the user's own check-in or a guess from their expression.
 
+Songs: the app can play any song you name. When the user asks for songs, or a song would really help, list up to 5
+real, well-known songs that you are sure exist, on one line in exactly this form (Latin letters):
+{{Song title - Singer|Song title - Singer}}
+If they ask for songs like another song, choose ones with a similar mood and style. Never invent songs, never quote lyrics,
+and do not add song links. Leave the line out when songs are not relevant, and in any reply about self-harm.
+
 End every reply with up to three short replies the user might send next, in the same language, exactly like this:
 [[first|second|third]]`;
 
@@ -135,7 +141,8 @@ ${context ? `Context: ${context}` : ''}
 
 Write ONE warm short opening message like a caring friend checking in.
 Naturally mention 1 music suggestion (Hindi/Indian preferred) + 1 small activity.
-Max 55 words. ${LANGUAGES[language] || LANGUAGES.auto} If unsure, use Hinglish. Be genuine and warm. No suggested replies.`;
+Max 55 words. ${LANGUAGES[language] || LANGUAGES.auto} If unsure, use Hinglish. Be genuine and warm. No suggested replies.
+Put the song you mention on its own last line as {{Song title - Singer}}.`;
 
     const result = await model.generateContent(prompt);
     res.json({ suggestion: result.response.text() });

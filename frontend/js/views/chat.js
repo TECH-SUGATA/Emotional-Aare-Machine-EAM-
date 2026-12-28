@@ -5,9 +5,10 @@ import { mood } from '../moods.js';
 import { request } from '../api.js';
 import { isCrisis, CRISIS_HTML } from '../safety.js';
 import { CHAT_LANGS } from './profile.js';
+import { search as searchMusic } from './music.js';
 
 const STARTERS = {
-  english: ['How are you? I want to talk', 'Suggest a song for my mood', 'I feel stressed', 'Help me calm down'],
+  english: ['How are you? I want to talk', 'Suggest songs for my mood', 'I feel stressed', 'Help me calm down'],
   hindi: ['मुझे बात करनी है', 'मेरे मूड के लिए गाना बताओ', 'मुझे तनाव हो रहा है', 'मन शांत करने में मदद करो'],
   hinglish: ['Mujhe baat karni hai', 'Mere mood ke liye gaana batao', 'Thoda stress ho raha hai', 'Mind shaant karna hai'],
   bengali: ['আমি একটু কথা বলতে চাই', 'আমার মুডের জন্য একটা গান বলো', 'আমার খুব চাপ লাগছে', 'মন শান্ত করতে সাহায্য করো'],
@@ -57,12 +58,31 @@ function suggest(list) {
 }
 const starters = () => suggest(STARTERS[settings().chatLang] || STARTERS.auto);
 
-/* The model ends a reply with [[one|two|three]]; show those as buttons, not text. */
+/* The model marks songs as {{one|two}} and ends with replies as [[one|two]]; both become buttons, not text. */
+const parts = (full, open, max) => (full.match(open)?.[1] || '').split('|').map(s => s.trim()).filter(Boolean).slice(0, max);
 function splitReply(full) {
-  const at = full.indexOf('[[');
-  const text = (at === -1 ? full.replace(/\[$/, '') : full.slice(0, at)).trim();
-  const list = (full.match(/\[\[([^\]]*)\]\]/)?.[1] || '').split('|').map(s => s.trim()).filter(Boolean).slice(0, 3);
-  return { text, list };
+  const text = full.replace(/\{\{[^}]*(\}\}|\}?$)/g, '').replace(/\[\[[\s\S]*$/, '').replace(/[[{]$/, '')
+    .replace(/\n{3,}/g, '\n\n').trim();
+  return { text, list: parts(full, /\[\[([^\]]*)\]\]/, 3), songs: parts(full, /\{\{([^}]*)\}\}/, 5) };
+}
+
+/* A song is searched only when tapped, so suggestions cost nothing from the daily limit. */
+function songCards(bub, songs) {
+  if (!songs.length) return;
+  const box = document.createElement('div');
+  box.className = 'chat-songs';
+  box.innerHTML = songs.map(name => {
+    const [title, ...singer] = name.split(' - ');
+    return `<button type="button" class="chat-song" data-song="${esc(name)}" aria-label="Play ${esc(name)}">
+      ${icon('music_note', true)}<span><b>${esc(title)}</b><small>${esc(singer.join(' - ') || 'Tap to play')}</small></span>${icon('play_circle', true)}</button>`;
+  }).join('');
+  bub.parentElement.appendChild(box);
+  scroll();
+}
+
+function playSong(name) {
+  window.navigate('music');
+  searchMusic(name.replace(' - ', ' '), true);
 }
 
 async function send(text) {
@@ -115,11 +135,15 @@ async function send(text) {
         if (shown) { reply.textContent = shown; scroll(); }
       }
     }
-    const { text: answer, list } = splitReply(full);
+    let { text: answer, list, songs } = splitReply(full);
+    if (!answer && songs.length) answer = 'Yeh gaane try karo:';
     if (!answer) throw new Error('empty');
+    if (isCrisis(text)) songs = [];
     if (mine !== session) return; // chat was cleared while this reply was on its way
     reply.textContent = answer;
-    messages.push({ role: 'user', content: text }, { role: 'assistant', content: answer });
+    songCards(reply, songs);
+    // keep the songs in the history, so "another like the second one" makes sense
+    messages.push({ role: 'user', content: text }, { role: 'assistant', content: songs.length ? `${answer}\n{{${songs.join('|')}}}` : answer });
     list.length ? suggest(list) : starters();
   } catch (err) {
     if (mine !== session) return;
@@ -149,14 +173,18 @@ async function greet() {
   const hello = `Namaste${name ? ' ' + name : ''}! Main EAM hoon. Aaj kaisa chal raha hai? Hindi, English ya Hinglish, jo aapko pasand ho.`;
   const first = bubble('ai', today ? '…' : hello);
   if (!today) return;
-  let text = hello;
+  let text = hello, songs = [];
   try {
     const res = await request('/api/chat/suggest', {
       body: { emotion: { dominant: mood(today.mood).label }, language: settings().chatLang }, timeout: 30000,
     });
-    text = splitReply((await res.json()).suggestion || '').text || hello;
+    const got = splitReply((await res.json()).suggestion || '');
+    text = got.text || hello;
+    songs = got.text ? got.songs : [];
   } catch { /* the built-in greeting is enough */ }
-  if (mine === session) first.textContent = text;
+  if (mine !== session) return;
+  first.textContent = text;
+  songCards(first, songs);
 }
 
 function clear() {
@@ -173,6 +201,7 @@ input.addEventListener('keydown', e => {
 });
 input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(120, input.scrollHeight) + 'px'; });
 $('#chat-suggestions', el).addEventListener('click', e => { const b = e.target.closest('.qbtn'); if (b) send(b.textContent); });
+body.addEventListener('click', e => { const b = e.target.closest('[data-song]'); if (b) playSong(b.dataset.song); });
 $('#chat-clear', el).addEventListener('click', () => { clear(); window.toast('Chat cleared'); });
 $('#chat-lang', el).addEventListener('change', e => { saveSettings({ chatLang: e.target.value }); starters(); });
 

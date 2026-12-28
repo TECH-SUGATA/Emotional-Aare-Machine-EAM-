@@ -1,6 +1,6 @@
 /* Offline support. App files: network first, cache as backup. Fonts and face model: cache first.
    API calls and YouTube are never cached. No personal data is ever put in these caches. */
-const SHELL = 'eam-shell-v6';
+const SHELL = 'eam-shell-v7';
 const ASSETS = 'eam-assets-v1';
 
 const FILES = [
