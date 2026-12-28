@@ -1,6 +1,8 @@
 /* Requests to the backend, with errors written for people. */
 const RENDER = 'https://emotional-aare-machine-eam-backend.onrender.com';
-export const API = location.hostname.endsWith('github.io') ? RENDER : '';
+/* Same address when the backend serves the app (your computer or Render). Vercel and GitHub Pages call Render. */
+const sameServer = ['localhost', '127.0.0.1'].includes(location.hostname) || location.hostname.endsWith('.onrender.com');
+export const API = sameServer ? '' : RENDER;
 
 export class FriendlyError extends Error {}
 

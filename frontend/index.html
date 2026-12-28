@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="theme-color" content="#081216"/>
+<meta name="description" content="Mood check-ins, music, journal and breathing."/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" href="icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>The Mirror — EAM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="app">
+
+<!-- Bottom Nav -->
+<nav id="bottom-nav" aria-label="Main">
+  <div class="nav-items">
+    <button class="nav-item" id="ni-home" onclick="navigate('home')"><span class="nav-ic"><span class="ms" aria-hidden="true">home</span></span><span class="nav-label">Home</span></button>
+    <button class="nav-item" id="ni-scan" onclick="navigate('scan')"><span class="nav-ic"><span class="ms" aria-hidden="true">face</span></span><span class="nav-label">Scan</span></button>
+    <button class="nav-item" id="ni-music" onclick="navigate('music')"><span class="nav-ic"><span class="ms" aria-hidden="true">music_note</span></span><span class="nav-label">Music</span></button>
+    <button class="nav-item" id="ni-chat" onclick="navigate('chat')"><span class="nav-ic"><span class="ms" aria-hidden="true">forum</span></span><span class="nav-label">Chat</span></button>
+    <button class="nav-item" id="ni-more"><span class="nav-ic"><span class="ms" aria-hidden="true">more_horiz</span></span><span class="nav-label">More</span></button>
+  </div>
+</nav>
+
+</div><!-- .app -->
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="offline-bar" role="status" hidden>You are offline. Saved data still works; chat and music need internet.</div>
+<script src="js/app.js"></script>
+<script type="module" src="js/a11y.js"></script>
+<script type="module" src="js/views/streak.js"></script>
+<script type="module" src="js/views/insights.js"></script>
+<script type="module" src="js/views/calm.js"></script>
+<script type="module" src="js/views/home.js"></script>
+<script type="module" src="js/views/scan.js"></script>
+<script type="module" src="js/views/music.js"></script>
+<script type="module" src="js/views/journal.js"></script>
+<script type="module" src="js/views/chat.js"></script>
+<script type="module" src="js/views/profile.js"></script>
+<script type="module" src="js/pwa.js"></script>
+<script type="module" src="js/shell.js"></script>
+<script type="module" src="js/views/about.js"></script>
+<script type="module" src="js/views/privacy.js"></script>
+<script type="module" src="js/views/login.js"></script>
+<script type="module" src="js/views/welcome.js"></script>
+</body>
+</html>

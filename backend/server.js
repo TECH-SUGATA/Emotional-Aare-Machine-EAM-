@@ -11,6 +11,7 @@ const rateLimit = require('express-rate-limit');
 const http      = require('http');
 const WebSocket = require('ws');
 const path      = require('path');
+const fs        = require('fs');
 
 // ✅ Routes
 const chatRoutes    = require('./chat');
@@ -78,12 +79,9 @@ app.use(helmet({
   },
 }));
 
-/* ─── Frontend: only the files listed here are public (never .env or backend code) ─── */
-const sendRoot = (file) => (req, res) => res.sendFile(path.join(__dirname, file));
-app.get(['/', '/index.html'], sendRoot('index.html'));
-['styles.css', 'manifest.webmanifest', 'sw.js', 'offline.html'].forEach(f => app.get('/' + f, sendRoot(f)));
-app.use('/icons', express.static(path.join(__dirname, 'icons')));
-app.use('/js', express.static(path.join(__dirname, 'js')));
+/* ─── Frontend: served too when it sits next to the backend (running locally). Only frontend/ is public. ─── */
+const FRONTEND = path.join(__dirname, '..', 'frontend');
+if (fs.existsSync(FRONTEND)) app.use(express.static(FRONTEND));
 
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')

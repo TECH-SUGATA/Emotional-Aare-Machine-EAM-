@@ -30,31 +30,24 @@
 ## Project structure
 
 ```text
-├── index.html              App shell
-├── styles.css              All styles
-├── offline.html            Shown when nothing can be loaded offline
-├── manifest.webmanifest    Install information
-├── sw.js                   Service worker (offline cache)
-├── icons/                  App icons
-├── js/
-│   ├── app.js              Background, navigation, toasts
-│   ├── store.js            Data kept in the browser
-│   ├── api.js              Backend requests and error messages
-│   ├── config.js           Your Firebase web config (empty = no login)
-│   ├── auth.js             Firebase login
-│   ├── sync.js             Optional sync
-│   ├── player.js           YouTube player and queue
-│   ├── moods.js            Mood list
-│   ├── safety.js           Crisis phrase check and help
-│   ├── ui.js, a11y.js, pwa.js, shell.js
-│   └── views/              One file per screen
-├── server.js               Express server (API and frontend files)
-├── chat.js                 /api/chat
-├── music.js                /api/music
-├── sync.js                 /api/sync (Turso)
-├── LICENSE                 MIT
-├── package.json
-└── .env.example
+├── backend/                Express API (deploy on Render)
+│   ├── server.js           Server; also serves frontend/ when run locally
+│   ├── chat.js             /api/chat
+│   ├── music.js            /api/music
+│   ├── sync.js             /api/sync (Turso)
+│   ├── package.json
+│   └── .env.example
+├── frontend/               The app (deploy on Vercel or GitHub Pages)
+│   ├── index.html, styles.css, offline.html
+│   ├── manifest.webmanifest, sw.js, icons/
+│   └── js/
+│       ├── api.js          Backend address and requests
+│       ├── config.js       Your Firebase web config (empty = no login)
+│       ├── auth.js, sync.js, store.js, player.js, ...
+│       └── views/          One file per screen
+├── index.html, sw.js       Keep the old GitHub Pages link working
+├── render.yaml             Render settings
+└── README.md
 ```
 
 ## Run it locally
@@ -64,6 +57,7 @@ Requires Node.js 18 or newer, plus free API keys for [Gemini](https://aistudio.g
 ```bash
 git clone https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-.git
 cd Emotional-Aare-Machine-EAM-
+cd backend
 npm install
 cp .env.example .env     # then add your keys to .env
 npm start
@@ -78,7 +72,7 @@ Never commit `.env`. The server only serves the frontend files it lists, so `.en
 1. In the [Firebase console](https://console.firebase.google.com), create a project.
 2. Authentication → Sign-in method: enable **Email/Password** and **Google**.
 3. Authentication → Settings → Authorised domains: add `tech-sugata.github.io` (and your backend domain if you open the app there).
-4. Project settings → Your apps → add a **Web app**, then copy `apiKey`, `authDomain`, `projectId` and `appId` into `js/config.js` and commit.
+4. Project settings → Your apps → add a **Web app**, then copy `apiKey`, `authDomain`, `projectId` and `appId` into `frontend/js/config.js` and commit.
 
 The web config is meant to be public. Never commit a service account key.
 
@@ -94,11 +88,22 @@ Keep the Turso token on the server only. `/api/health` shows `sync: true` when t
 
 ## Deploying
 
-- **Frontend:** GitHub Pages can serve this repository from the root of `main`.
-- **Backend:** pages on `github.io` call the backend URL set in `js/api.js`. Change it if you host your own.
-- **Backend settings:** `GEMINI_API_KEY`, `YOUTUBE_API_KEY`, and optionally `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `ALLOWED_ORIGINS` (for example `https://tech-sugata.github.io`) and `PORT`.
+### Backend on Render
+1. New → **Web Service** → connect this repository (or open your existing service → Settings).
+2. **Root Directory:** `backend` · **Build:** `npm install` · **Start:** `npm start` · free plan.
+3. Environment: `GEMINI_API_KEY`, `YOUTUBE_API_KEY`, `ALLOWED_ORIGINS` (your frontend addresses, comma separated, no trailing slash). For login sync also `FIREBASE_PROJECT_ID`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.
+4. Open `/api/health` on your Render address to check it.
 
-If you add a new frontend file, list it in `sw.js`. A new file in the repository root must also be listed in `server.js`.
+### Frontend on Vercel
+1. Add New → **Project** → import this repository.
+2. **Root Directory:** `frontend` · **Framework Preset:** Other · no build command.
+3. Deploy, then add the Vercel address to `ALLOWED_ORIGINS` on Render and to Firebase's authorised domains.
+
+If your Render address differs, change it in `frontend/js/api.js`.
+
+GitHub Pages also still works from the root of `main`.
+
+If you add a new frontend file, list it in `frontend/sw.js`.
 
 ## Privacy
 
