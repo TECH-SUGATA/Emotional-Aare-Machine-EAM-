@@ -2,6 +2,7 @@
 import { $, $$, esc, icon, screen, header, onPage } from '../ui.js';
 import { settings, saveSettings, exportData, account } from '../store.js';
 import * as auth from '../auth.js';
+import { syncState, syncMessage, setSync, setJournalSync } from '../sync.js';
 import { showCrisisHelp } from '../safety.js';
 import { API } from '../api.js';
 
@@ -50,6 +51,12 @@ function render() {
       ${field('set-size', 'Text size', `<select id="set-size">${options({ normal: 'Normal', large: 'Large' }, s.textSize)}</select>`)}
       <label class="setting switch"><span>Reduce motion</span><input type="checkbox" id="set-motion"${s.reduceMotion ? ' checked' : ''}/></label>
     </div>
+    ${account() ? `<div class="card">
+      <label class="setting switch"><span>Sync across devices</span><input type="checkbox" id="set-sync"${syncState().on ? ' checked' : ''}/></label>
+      <label class="setting switch"><span>Also sync journal notes</span><input type="checkbox" id="set-sync-journal"${syncState().journal ? ' checked' : ''}${syncState().on ? '' : ' disabled'}/></label>
+      <p class="fine" id="sync-status" role="status">${syncState().on ? esc(syncMessage()) : 'Off. Your data stays on this device.'}</p>
+      <p class="fine">Synced data is stored in our database and is not end-to-end encrypted.</p>
+    </div>` : ''}
     <fieldset class="card themes">
       <legend>Theme</legend>
       ${Object.entries(THEMES).map(([k, t]) => `
@@ -78,6 +85,8 @@ function render() {
     $$('[data-theme]', el).forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); });
   }));
   $('#crisis-help', el).addEventListener('click', showCrisisHelp);
+  $('#set-sync', el)?.addEventListener('change', e => { setSync(e.target.checked); render(); $('#set-sync', el).focus(); });
+  $('#set-sync-journal', el)?.addEventListener('change', e => setJournalSync(e.target.checked));
   $('#sign-out', el)?.addEventListener('click', () => auth.signOut().catch(err => window.toast(auth.errorText(err))));
   $('#export', el).addEventListener('click', downloadData);
   $('#check-server', el).addEventListener('click', checkServer);
@@ -103,5 +112,17 @@ async function checkServer() {
 }
 
 document.addEventListener('eam:settings', e => applySettings(e.detail));
+document.addEventListener('eam:sync-status', () => {
+  const out = $('#sync-status', el);
+  if (out && syncState().on) out.textContent = syncMessage();
+});
+document.addEventListener('eam:synced', e => {
+  if (e.detail.includes('settings')) document.dispatchEvent(new CustomEvent('eam:settings', { detail: settings() }));
+  // Redraw only screens with nothing half typed on them.
+  const page = $('.page.active')?.id.slice(5);
+  if (['home', 'insights', 'profile'].includes(page) && !el.contains(document.activeElement)) {
+    document.dispatchEvent(new CustomEvent('eam:page', { detail: { from: null, to: page } }));
+  }
+});
 onPage('profile', render);
 applySettings();

@@ -15,6 +15,7 @@ const path      = require('path');
 // ✅ Routes
 const chatRoutes    = require('./chat');
 const musicRoutes   = require('./music');
+const syncRoutes    = require('./sync');
 
 const app    = express();
 const server = http.createServer(app);
@@ -97,11 +98,12 @@ app.use(cors({
       cb(new Error(`CORS blocked: ${origin}`));
     }
   },
-  methods: ['GET', 'POST', 'OPTIONS'],
+  methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
 }));
 
+app.use('/api/sync', express.json({ limit: '4mb' }));
 app.use(express.json({ limit: '2mb' }));
 app.use(morgan('dev'));
 
@@ -124,9 +126,15 @@ const musicLimiter = rateLimit({
   max: 80
 });
 
+const syncLimiter = rateLimit({
+  windowMs: 60000,
+  max: 60
+});
+
 /* ─── API Routes (IMPORTANT: BEFORE *) ─── */
 app.use('/api/chat', chatLimiter, chatRoutes);
 app.use('/api/music', musicLimiter, musicRoutes);
+app.use('/api/sync', syncLimiter, syncRoutes);
 
 /* ─── Health Check ─── */
 app.get('/api/health', (req, res) => {
@@ -138,6 +146,7 @@ app.get('/api/health', (req, res) => {
     env: {
       gemini:  !!process.env.GEMINI_API_KEY,
       youtube: !!process.env.YOUTUBE_API_KEY,
+      sync:    syncRoutes.configured(),
     },
   });
 });

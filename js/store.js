@@ -2,7 +2,7 @@
    When someone is signed in, their data is kept under "eam_u_<account id>_" so accounts never mix. */
 const DEFAULTS = { name: '', theme: 'aether', musicLang: 'hindi', chatLang: 'auto', textSize: 'normal', reduceMotion: false };
 
-const PERSONAL = ['settings', 'moods', 'journal', 'checkins', 'favs', 'history', 'deleted'];
+const PERSONAL = ['settings', 'moods', 'journal', 'checkins', 'favs', 'history', 'deleted', 'sync'];
 
 /* Who is signed in. "Keep me signed in" off means this tab only (sessionStorage). */
 function loadAccount() {
@@ -28,8 +28,8 @@ export function read(key, fallback) {
   }
 }
 
-/** Returns false when the browser refuses to save (storage full or blocked). */
-export function write(key, value) {
+/* Saves without announcing a change. Sync uses it for what arrives from the cloud. */
+export function writeSynced(key, value) {
   try {
     localStorage.setItem(storageKey(key), JSON.stringify(value));
     return true;
@@ -39,9 +39,16 @@ export function write(key, value) {
   }
 }
 
+/** Returns false when the browser refuses to save (storage full or blocked). */
+export function write(key, value) {
+  const ok = writeSynced(key, value);
+  if (ok && PERSONAL.includes(key) && key !== 'sync') document.dispatchEvent(new CustomEvent('eam:data'));
+  return ok;
+}
+
 export const settings = () => ({ ...DEFAULTS, ...read('settings', {}) });
 export function saveSettings(patch) {
-  const next = { ...settings(), ...patch };
+  const next = { ...settings(), ...patch, updatedAt: Date.now() };
   write('settings', next);
   document.dispatchEvent(new CustomEvent('eam:settings', { detail: next }));
   return next;
@@ -86,14 +93,33 @@ export const todayMood = () => moods().filter(m => dayKey(m.ts) === dayKey()).po
 
 /* ── Journal ── */
 export const journal = () => read('journal', []);
-export const saveJournal = entries => write('journal', entries.slice(0, 500));
+/* Deletions are remembered, so sync does not bring a deleted item back from another device. */
+function forget(kind, ids) {
+  if (!ids.length) return;
+  const deleted = read('deleted', {});
+  const stamps = { ...deleted[kind] };
+  ids.forEach(id => { stamps[id] = Date.now(); });
+  write('deleted', { ...deleted, [kind]: stamps });
+}
+
+export function saveJournal(entries) {
+  const before = new Map(journal().map(e => [e.id, e]));
+  const next = entries.slice(0, 500).map(e => {
+    const old = before.get(e.id);
+    return old && (old.text !== e.text || old.mood !== e.mood) ? { ...e, updatedAt: Date.now() } : e;
+  });
+  if (!write('journal', next)) return false;
+  forget('journal', [...before.keys()].filter(id => !next.some(e => e.id === id)));
+  return true;
+}
 
 /* ── Favourites and listening history ── */
 export const favourites = () => read('favs', []);
 export function toggleFavourite(track) {
   const list = favourites();
   const has = list.some(t => t.videoId === track.videoId);
-  write('favs', has ? list.filter(t => t.videoId !== track.videoId) : [track, ...list].slice(0, 300));
+  write('favs', has ? list.filter(t => t.videoId !== track.videoId) : [{ ...track, addedAt: Date.now() }, ...list].slice(0, 300));
+  if (has) forget('favs', [track.videoId]);
   return !has;
 }
 export const history = () => read('history', []);
@@ -142,7 +168,8 @@ const ownKeys = () => PERSONAL.map(key => prefix(current?.id) + key).filter(k =>
 export function exportData() {
   const data = { exportedAt: new Date().toISOString() };
   if (current) data.account = current.email;
-  PERSONAL.forEach(key => { const value = read(key, null); if (value !== null) data[key] = value; });
+  PERSONAL.filter(key => key !== 'sync' && key !== 'deleted')
+    .forEach(key => { const value = read(key, null); if (value !== null) data[key] = value; });
   data.onboarded = read('onboarded', false);
   return data;
 }

@@ -35,7 +35,7 @@ const el = screen('welcome', `
       <label class="sr-only" for="welcome-name">Your name (optional)</label>
       <div class="input-wrap no-icon"><input id="welcome-name" maxlength="30" autocomplete="given-name" placeholder="Name (optional)"/></div>
       <button class="btn btn-primary" id="finish">Start</button>
-      <p class="fine">Your moods and notes stay in this browser.</p>
+      <p class="fine">Your moods and notes stay in this browser unless you turn on sync.</p>
     </div>
     <div class="dots" aria-hidden="true"><i class="dot active"></i><i class="dot"></i><i class="dot"></i></div>
   </div>`);

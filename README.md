@@ -24,6 +24,7 @@
 - Breathing patterns and a grounding exercise
 - Five themes, text size and reduced-motion settings
 - Privacy screen with data export and delete
+- Optional sync between devices (Turso database), off until you turn it on
 - Installable web app with offline support
 
 ## Project structure
@@ -41,6 +42,7 @@
 │   ├── api.js              Backend requests and error messages
 │   ├── config.js           Your Firebase web config (empty = no login)
 │   ├── auth.js             Firebase login
+│   ├── sync.js             Optional sync
 │   ├── player.js           YouTube player and queue
 │   ├── moods.js            Mood list
 │   ├── safety.js           Crisis phrase check and help
@@ -49,6 +51,7 @@
 ├── server.js               Express server (API and frontend files)
 ├── chat.js                 /api/chat
 ├── music.js                /api/music
+├── sync.js                 /api/sync (Turso)
 ├── LICENSE                 MIT
 ├── package.json
 └── .env.example
@@ -79,6 +82,16 @@ Never commit `.env`. The server only serves the frontend files it lists, so `.en
 
 The web config is meant to be public. Never commit a service account key.
 
+## Turn on sync (optional, free)
+
+Needs login set up first.
+
+1. At [turso.tech](https://turso.tech), create a database and a database token.
+2. On your backend host (Render → Environment), set `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `FIREBASE_PROJECT_ID`, then redeploy. The table is created automatically.
+3. In the app: log in → Settings → **Sync across devices**.
+
+Keep the Turso token on the server only. `/api/health` shows `sync: true` when the settings are present.
+
 ## Deploying
 
 - **Frontend:** GitHub Pages can serve this repository from the root of `main`.
@@ -92,6 +105,7 @@ If you add a new frontend file, list it in `sw.js`. A new file in the repository
 - Camera video is analysed on the device and never uploaded or saved.
 - Moods, journal, favourites, history and settings stay in the browser (`localStorage`), kept separately for each account.
 - With login turned on, Firebase stores the email, name and sign-in details. It does not receive moods or notes.
+- With sync turned on by the user, moods, check-ins, favourites, history and settings (and journal notes, if chosen) are stored in your Turso database. They are not end-to-end encrypted. **Delete my data** removes the cloud copy too.
 - Chat messages and today's mood go to Google Gemini. On the free tier Google may use them and human reviewers may read them, and users must be 18 or older. Check the [current terms](https://ai.google.dev/gemini-api/terms), including the rules for the UK and Europe, before sharing your app.
 - Music searches go to YouTube. Fonts and the face model load from Google Fonts and jsDelivr.
 

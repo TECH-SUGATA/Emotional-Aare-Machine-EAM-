@@ -1,4 +1,4 @@
-/* Mood journal: private notes, stored only on this device. */
+/* Mood journal: private notes, kept on this device unless the person chooses to sync them. */
 import { $, $$, esc, icon, screen, header, onPage } from '../ui.js';
 import { journal, saveJournal, checkIn, todayMood } from '../store.js';
 import { mood, moodChips, selectChip, fromFace } from '../moods.js';

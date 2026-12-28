@@ -63,10 +63,21 @@ export async function signOut() {
   location.reload();
 }
 
-export async function deleteAccount(beforeReload) {
+/* A fresh proof of who is signed in, for our own server. */
+export async function getToken() {
+  if (!configured) return null;
   await load();
   await auth.authStateReady();
-  if (!auth.currentUser) throw Object.assign(new Error('Signed out'), { code: 'auth/requires-recent-login' });
+  return auth.currentUser ? auth.currentUser.getIdToken() : null;
+}
+
+/* Firebase only deletes an account soon after sign-in, so check before anything else is removed. */
+export async function deleteAccount(removeData, beforeReload) {
+  await load();
+  await auth.authStateReady();
+  const signedInAt = Date.parse(auth.currentUser?.metadata.lastSignInTime);
+  if (!(Date.now() - signedInAt < 4 * 60 * 1000)) throw Object.assign(new Error('Signed in too long ago'), { code: 'auth/requires-recent-login' });
+  await removeData();
   leaving = true;
   await fb.deleteUser(auth.currentUser).catch(err => { leaving = false; throw err; });
   beforeReload();

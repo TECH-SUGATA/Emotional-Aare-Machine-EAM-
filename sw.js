@@ -1,12 +1,12 @@
 /* Offline support. App files: network first, cache as backup. Fonts and face model: cache first.
    API calls and YouTube are never cached. No personal data is ever put in these caches. */
-const SHELL = 'eam-shell-v3';
+const SHELL = 'eam-shell-v4';
 const ASSETS = 'eam-assets-v1';
 
 const FILES = [
   './', 'index.html', 'offline.html', 'styles.css', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png',
-  ...['app', 'a11y', 'api', 'auth', 'config', 'moods', 'player', 'pwa', 'safety', 'shell', 'store', 'ui'].map(n => `js/${n}.js`),
+  ...['app', 'a11y', 'api', 'auth', 'config', 'moods', 'player', 'pwa', 'safety', 'shell', 'store', 'sync', 'ui'].map(n => `js/${n}.js`),
   ...['about', 'calm', 'chat', 'home', 'insights', 'journal', 'login', 'music', 'privacy', 'profile', 'scan', 'streak', 'welcome'].map(n => `js/views/${n}.js`),
 ];
 const ASSET_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'www.gstatic.com'];
