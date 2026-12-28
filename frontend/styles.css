@@ -480,3 +480,12 @@ fieldset.themes{grid-template-columns:repeat(3,1fr)}
 .or{display:flex;align-items:center;gap:10px;color:var(--text2);font-size:12px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--border2)}
 .g{font:800 19px var(--font-d);margin-right:8px;color:#4285f4}
+
+/* ═══ SONG SEARCH ═══ */
+.song-search{display:flex;align-items:center;gap:10px;padding:5px 5px 5px 16px;margin-bottom:14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border2)}
+.song-search:focus-within{border-color:var(--cyan)}
+.song-search>.ms{color:var(--text2)}
+.song-search input{flex:1;min-width:0;height:40px;background:none;border:0;outline:0;color:var(--text);font:500 15px var(--font-b)}
+.song-search input::-webkit-search-cancel-button{filter:invert(.7)}
+.search-go{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#06181a;font:700 13px var(--font-d);cursor:pointer}
+#music-tabs{overflow-x:auto;scrollbar-width:none}

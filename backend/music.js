@@ -166,6 +166,36 @@ router.get('/recommend', async (req, res) => {
   }
 });
 
+/* ── GET /api/music/search ──
+   The daily search limit is shared by everyone, so each visitor gets a fair share of new searches.
+   Repeated searches come from the cache and are not counted. */
+const PER_VISITOR = 20;
+let day = '', used = new Map();
+
+router.get('/search', async (req, res) => {
+  const q = String(req.query.q || '').trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 80);
+  if (q.length < 2) return res.status(400).json({ error: 'Type at least 2 letters' });
+
+  const cached = searchCache.get(`12:${q}`);
+  if (!cached || Date.now() - cached.at >= CACHE_MS) {
+    const today = new Date().toISOString().slice(0, 10);
+    if (today !== day) { day = today; used = new Map(); }
+    const count = used.get(req.ip) || 0;
+    if (count >= PER_VISITOR) return res.status(429).json({ error: 'Daily song search limit reached' });
+    used.set(req.ip, count + 1);
+  }
+
+  try {
+    const tracks = (await ytSearch(q, 12)).filter((v, i, a) => v.id && a.findIndex(t => t.id === v.id) === i);
+    res.json({ tracks });
+  } catch (err) {
+    const reason = err.response?.data?.error?.errors?.[0]?.reason || '';
+    const quota = err.response?.status === 429 || /quota|rateLimit/i.test(reason);
+    console.error('[Music search error]', err.message);
+    res.status(quota ? 429 : 502).json({ error: quota ? 'Daily song search limit reached' : 'Song search failed' });
+  }
+});
+
 /* ── GET /api/music/languages ── */
 router.get('/languages', (req, res) => {
   res.json({ languages: Object.entries(LANG_LABELS).map(([key, label]) => ({ key, label })) });

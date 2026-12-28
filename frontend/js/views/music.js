@@ -4,10 +4,17 @@ import { settings, saveSettings, todayMood, read, write, favourites, toggleFavou
 import { mood, moodChips, selectChip } from '../moods.js';
 import { request, spinner } from '../api.js';
 import * as player from '../player.js';
+import { searchSongs, toTrack } from '../songs.js';
 import { MUSIC_LANGS } from './profile.js';
 
 const el = screen('music', `${header('Your soundtrack')}
   <div class="inner">
+    <form class="song-search" id="song-search" role="search">
+      ${icon('search')}
+      <label class="sr-only" for="song-q">Search for a song or singer</label>
+      <input id="song-q" type="search" placeholder="Search songs or singers" maxlength="80" enterkeyhint="search" autocomplete="off"/>
+      <button class="search-go">Search</button>
+    </form>
     <div class="yt-box">
       <div id="yt-player"></div>
       <p class="yt-hint" id="yt-hint">${icon('smart_display')}Pick a song to start the player.</p>
@@ -26,6 +33,7 @@ const el = screen('music', `${header('Your soundtrack')}
 
     <div class="seg" role="tablist" id="music-tabs">
       <button class="chip on" role="tab" aria-selected="true" data-tab="main">For you</button>
+      <button class="chip" role="tab" aria-selected="false" data-tab="search">Search</button>
       <button class="chip" role="tab" aria-selected="false" data-tab="queue">Queue</button>
       <button class="chip" role="tab" aria-selected="false" data-tab="favs">Favourites</button>
       <button class="chip" role="tab" aria-selected="false" data-tab="history">History</button>
@@ -40,6 +48,7 @@ const el = screen('music', `${header('Your soundtrack')}
       <div class="list-head"><span id="list-label" role="status"></span><button class="text-btn" id="refresh">${icon('refresh')}New picks</button></div>
       <div id="songs"></div>
     </div>
+    <div id="music-search" hidden><div id="search-songs"><p class="error-box">Search for any song or singer above, then tap a result to play it.</p></div></div>
     <div id="music-queue" hidden></div>
     <div id="music-favs" hidden></div>
     <div id="music-history" hidden></div>
@@ -47,9 +56,7 @@ const el = screen('music', `${header('Your soundtrack')}
 
 const CACHE_MS = 6 * 60 * 60 * 1000;
 let selected = 'neutral', songs = [], asked = 0;
-
-/* YouTube titles arrive with HTML entities such as &amp; */
-const decode = text => new DOMParser().parseFromString(String(text || ''), 'text/html').documentElement.textContent;
+let results = [], searched = 0;
 
 export const trackRow = (t, actions = '') => `
   <li class="track-item${player.current()?.videoId === t.videoId ? ' active' : ''}" data-id="${esc(t.videoId)}">
@@ -86,7 +93,7 @@ function renderQueue() {
 
 function showTab(name) {
   $$('#music-tabs .chip', el).forEach(b => { b.classList.toggle('on', b.dataset.tab === name); b.setAttribute('aria-selected', b.dataset.tab === name); });
-  $$('[id^="music-"][id$="main"],#music-queue,#music-favs,#music-history', el).forEach(p => { p.hidden = p.id !== 'music-' + name; });
+  $$('#music-main,#music-search,#music-queue,#music-favs,#music-history', el).forEach(p => { p.hidden = p.id !== 'music-' + name; });
 }
 
 function renderSongs() {
@@ -107,9 +114,7 @@ async function load(force = false) {
       const raw = await (await request(`/api/music/recommend?emotion=${mood(selected).music}&language=${lang}&max=12`)).json();
       data = {
         language: raw.language || lang,
-        tracks: (raw.tracks || []).map(t => ({
-          videoId: t.videoId || t.id, title: decode(t.title), artist: decode(t.artist), thumbnail: t.thumbnail || '',
-        })).filter(t => t.videoId),
+        tracks: (raw.tracks || []).map(toTrack).filter(t => t.videoId),
       };
       if (data.tracks.length) write('cache_music', { ...cache, [key]: { at: Date.now(), data } });
     } catch (err) {
@@ -125,6 +130,31 @@ async function load(force = false) {
   const used = MUSIC_LANGS[data.language] || data.language;
   label.textContent = data.language === lang ? `${songs.length} songs · ${used}` : `No ${MUSIC_LANGS[lang]} list for this mood. Showing ${used}.`;
   renderSongs();
+}
+
+function renderResults() {
+  if (results.length) $('#search-songs', el).innerHTML = `<ul class="tracks">${results.map(t => trackRow(t, rowButtons(t))).join('')}</ul>`;
+}
+
+/** Shows search results. With playFirst, the best match starts playing (used by song cards in chat). */
+export async function search(query, playFirst = false) {
+  const mine = ++searched, box = $('#search-songs', el);
+  $('#song-q', el).value = query;
+  showTab('search');
+  results = [];
+  box.innerHTML = spinner('Searching… a sleeping server can take a minute');
+  try {
+    const list = await searchSongs(query);
+    if (mine !== searched) return;
+    results = list;
+    if (!list.length) box.innerHTML = '<p class="error-box">Nothing found. Try the song name with the singer.</p>';
+    renderResults();
+    if (playFirst && list.length && $('#page-music').classList.contains('active')) player.play(list, 0);
+  } catch (err) {
+    if (mine !== searched) return;
+    box.innerHTML = `<div class="error-box" role="alert">${esc(err.message)}<br/><button class="btn btn-secondary btn-sm" id="search-retry">Try again</button></div>`;
+    $('#search-retry', el).addEventListener('click', () => search(query, playFirst));
+  }
 }
 
 function renderNow() {
@@ -145,6 +175,13 @@ function renderNow() {
   renderSaved();
 }
 
+$('#song-search', el).addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('#song-q', el).value.trim();
+  if (q.length < 2) return window.toast('Type at least 2 letters to search.');
+  $('#song-q', el).blur(); // close the phone keyboard so results are visible
+  search(q);
+});
 $('#btn-play', el).addEventListener('click', () => (player.current() ? player.toggle() : songs.length && player.play(songs, 0)));
 $('#btn-next', el).addEventListener('click', () => player.next());
 $('#btn-prev', el).addEventListener('click', () => player.prev());
@@ -165,7 +202,7 @@ $$('.mood-pick .chip', el).forEach(b => b.addEventListener('click', () => {
   load();
 }));
 /* One handler for the three song lists: play, favourite or queue. */
-const lists = { songs: () => songs, 'music-favs': favourites, 'music-history': history };
+const lists = { songs: () => songs, 'search-songs': () => results, 'music-favs': favourites, 'music-history': history };
 for (const [id, source] of Object.entries(lists)) {
   $('#' + id, el).addEventListener('click', e => {
     const row = e.target.closest('[data-id]');
@@ -179,6 +216,7 @@ for (const [id, source] of Object.entries(lists)) {
       const { ts, ...clean } = track;
       window.toast(toggleFavourite(clean) ? 'Added to favourites' : 'Removed from favourites');
       if (songs.length) renderSongs();
+      renderResults();
       renderSaved();
     }
   });

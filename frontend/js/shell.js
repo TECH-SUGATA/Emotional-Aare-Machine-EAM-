@@ -3,6 +3,7 @@ import { $, $$, esc, icon } from './ui.js';
 import { settings, journal, favourites, history } from './store.js';
 import { install, installed } from './pwa.js';
 import * as player from './player.js';
+import { search as searchMusic } from './views/music.js';
 
 const app = $('.app');
 const BARE = ['welcome', 'login'];
@@ -95,7 +96,8 @@ function results(query) {
   const seen = new Set();
   const songs = [...favourites(), ...history()].filter(t => !seen.has(t.videoId) && seen.add(t.videoId) && (has(t.title) || has(t.artist))).slice(0, 5)
     .map(t => ({ icon: 'music_note', title: t.title, sub: t.artist || 'Song', run: () => { window.navigate('music'); player.play([t], 0); } }));
-  return [...pages, ...notes, ...songs];
+  const online = { icon: 'travel_explore', title: `Search songs for “${query.trim()}”`, sub: 'Music', run: () => { window.navigate('music'); searchMusic(query.trim()); } };
+  return [...songs, ...pages, ...notes, ...(q.length > 1 ? [online] : [])];
 }
 
 function drawResults() {
