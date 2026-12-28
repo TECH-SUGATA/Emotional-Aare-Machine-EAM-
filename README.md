@@ -16,7 +16,8 @@
 - Optional login (email or Google) with Firebase, or use it without an account
 - Onboarding that explains camera use before asking for permission
 - Home screen with today's mood and quick actions
-- Facial expression scan on the device (`face-api.js`), or manual mood choice
+- Facial expression reading from the camera or a photo, on the device (`face-api.js`), or manual mood choice
+- Voice input for song search and chat; chat in 13 languages, English by default
 - AI chat (Gemini) in Hindi, English, Hinglish or Bengali, with suggested replies and crisis help
 - Song recommendations by mood and language, played with the YouTube player
 - Search any song or singer and play it

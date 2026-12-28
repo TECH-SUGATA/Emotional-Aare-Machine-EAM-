@@ -1,10 +1,11 @@
 /* Music: songs picked by mood and language. */
 import { $, $$, esc, icon, screen, header, onPage, skeleton } from '../ui.js';
 import { settings, saveSettings, todayMood, read, write, favourites, toggleFavourite, history } from '../store.js';
-import { mood, moodChips, selectChip } from '../moods.js';
+import { mood, moodChips, selectChip, MOODS } from '../moods.js';
 import { request } from '../api.js';
 import * as player from '../player.js';
 import { searchSongs, toTrack } from '../songs.js';
+import { micButton } from '../voice.js';
 import { MUSIC_LANGS } from './profile.js';
 
 const el = screen('music', `${header('Your soundtrack')}
@@ -12,9 +13,16 @@ const el = screen('music', `${header('Your soundtrack')}
     <form class="song-search" id="song-search" role="search">
       ${icon('search')}
       <label class="sr-only" for="song-q">Search for a song or singer</label>
-      <input id="song-q" type="search" placeholder="Search songs or singers" maxlength="80" enterkeyhint="search" autocomplete="off"/>
+      <input id="song-q" type="search" placeholder="Song or singer" maxlength="80" enterkeyhint="search" autocomplete="off"/>
+      <button type="button" class="mic" id="song-mic" aria-label="Search by voice">${icon('mic')}</button>
       <button class="search-go">Search</button>
     </form>
+    <div class="search-filters">
+      <label class="sr-only" for="f-mood">Mood of the songs</label>
+      <select id="f-mood"><option value="">Any mood</option></select>
+      <label class="sr-only" for="f-lang">Language of the songs</label>
+      <select id="f-lang"><option value="">Any language</option></select>
+    </div>
     <div class="yt-box">
       <div id="yt-player"></div>
       <p class="yt-hint" id="yt-hint">${icon('smart_display')}Pick a song to start the player.</p>
@@ -136,10 +144,26 @@ function renderResults() {
   if (results.length) $('#search-songs', el).innerHTML = `<ul class="tracks">${results.map(t => trackRow(t, rowButtons(t))).join('')}</ul>`;
 }
 
+/* Words added to a search for the chosen mood. */
+const MOOD_WORDS = { happy: 'happy', calm: 'relaxing', neutral: 'easy listening', energetic: 'energetic', romantic: 'romantic',
+  surprised: 'party', sad: 'sad', anxious: 'calming', angry: 'powerful', disgusted: 'feel good' };
+
+function filtered(typed) {
+  const moodWord = MOOD_WORDS[$('#f-mood', el).value] || '', lang = MUSIC_LANGS[$('#f-lang', el).value] || '';
+  const words = [typed, moodWord, lang].filter(Boolean);
+  return words.length && !typed ? [...words, 'songs'].join(' ') : words.join(' ');
+}
+function runSearch() {
+  const typed = $('#song-q', el).value.trim(), q = filtered(typed);
+  if (q.length < 2) return window.toast('Type a song or singer, or choose a mood or language.');
+  search(q, false, typed);
+}
+
 /** Shows search results. With playFirst, the best match starts playing (used by song cards in chat). */
-export async function search(query, playFirst = false) {
+export async function search(query, playFirst = false, shown = null) {
   const mine = ++searched, box = $('#search-songs', el);
-  $('#song-q', el).value = query;
+  if (shown === null) { $('#f-mood', el).value = ''; $('#f-lang', el).value = ''; } // a search from chat or the top bar
+  $('#song-q', el).value = shown ?? query;
   showTab('search');
   results = [];
   box.innerHTML = skeleton('Searching… a sleeping server can take a minute');
@@ -153,7 +177,7 @@ export async function search(query, playFirst = false) {
   } catch (err) {
     if (mine !== searched) return;
     box.innerHTML = `<div class="error-box" role="alert">${esc(err.message)}<br/><button class="btn btn-secondary btn-sm" id="search-retry">Try again</button></div>`;
-    $('#search-retry', el).addEventListener('click', () => search(query, playFirst));
+    $('#search-retry', el).addEventListener('click', () => search(query, playFirst, shown));
   }
 }
 
@@ -177,10 +201,17 @@ function renderNow() {
 
 $('#song-search', el).addEventListener('submit', e => {
   e.preventDefault();
-  const q = $('#song-q', el).value.trim();
-  if (q.length < 2) return window.toast('Type at least 2 letters to search.');
   $('#song-q', el).blur(); // close the phone keyboard so results are visible
-  search(q);
+  runSearch();
+});
+for (const [id, map] of [['#f-mood', MOODS], ['#f-lang', MUSIC_LANGS]]) {
+  $(id, el).insertAdjacentHTML('beforeend', Object.entries(map).map(([k, v]) => `<option value="${k}">${v.label || v}</option>`).join(''));
+  $(id, el).addEventListener('change', () => { if (filtered($('#song-q', el).value.trim())) runSearch(); });
+}
+micButton($('#song-mic', el), {
+  lang: () => 'en-IN',
+  onText: text => { $('#song-q', el).value = text.replace(/[.?!]$/, ''); },
+  onDone: runSearch,
 });
 $('#btn-play', el).addEventListener('click', () => (player.current() ? player.toggle() : songs.length && player.play(songs, 0)));
 $('#btn-next', el).addEventListener('click', () => player.next());

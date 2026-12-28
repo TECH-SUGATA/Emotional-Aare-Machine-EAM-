@@ -25,7 +25,8 @@ function render() {
     <div class="card">
       <h2 class="sec-h">What leaves your device</h2>
       ${auth.configured ? '<p><b>Account:</b> if you log in, Google Firebase stores your email, name and sign-in details (never a readable password). Your moods and notes are not sent to it.</p><p><b>Sync (off unless you turn it on):</b> your moods, check-ins, favourites, history and settings are saved in our Turso database, under your account. Journal notes only if you also choose that. They are not end-to-end encrypted, so whoever runs this app can read them.</p>' : ''}
-      <p><b>Camera:</b> nothing. Video is analysed on the device and never saved.</p>
+      <p><b>Camera and photos:</b> nothing. They are read on the device and never saved.</p>
+      <p><b>Microphone:</b> only when you tap it. Your browser turns speech into text, and some browsers (such as Chrome) send the audio to their own service to do that. This app does not record or keep audio.</p>
       <p><b>Journal:</b> nothing.</p>
       <p><b>Chat:</b> your messages, chat language and today's mood go through our server to Google Gemini. On Google's free tier, Google may use this to improve its products and human reviewers may read it. Do not type private or sensitive details. Chat is for people aged 18 and over.</p>
       <p><b>Music:</b> the mood and language you choose go to our server, which searches YouTube. The YouTube player is run by Google and may set its own cookies.</p>

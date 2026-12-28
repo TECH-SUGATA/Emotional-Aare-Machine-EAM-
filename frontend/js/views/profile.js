@@ -15,7 +15,11 @@ export const THEMES = {
   mono: ['#08090c', '#111318', '#e2e8f0', '#a8b4c8', '#cbd5e1'],
 };
 export const MUSIC_LANGS = { hindi: 'Hindi', english: 'English', bengali: 'Bengali', punjabi: 'Punjabi', tamil: 'Tamil', instrumental: 'Instrumental' };
-export const CHAT_LANGS = { auto: 'Auto (match me)', hinglish: 'Hinglish', hindi: 'Hindi', english: 'English', bengali: 'Bengali' };
+export const CHAT_LANGS = {
+  english: 'English', hinglish: 'Hinglish', hindi: 'हिन्दी Hindi', bengali: 'বাংলা Bengali', odia: 'ଓଡ଼ିଆ Odia', tamil: 'தமிழ் Tamil',
+  telugu: 'తెలుగు Telugu', marathi: 'मराठी Marathi', gujarati: 'ગુજરાતી Gujarati', punjabi: 'ਪੰਜਾਬੀ Punjabi', kannada: 'ಕನ್ನಡ Kannada',
+  malayalam: 'മലയാളം Malayalam', urdu: 'اردو Urdu', auto: 'Auto (match me)',
+};
 
 export function applySettings(s = settings()) {
   const [bg, bg2, cyan, violet, magenta] = THEMES[s.theme] || THEMES.aether;
@@ -69,9 +73,13 @@ function render() {
       <button class="row-btn" data-go="privacy">${icon('shield_lock')}<span><b>Privacy</b><small>What is stored, and delete my data</small></span></button>
       <button class="row-btn" data-go="calm">${icon('self_improvement')}<span><b>Calm corner</b><small>Breathing and grounding</small></span></button>
       <button class="row-btn" id="crisis-help">${icon('call')}<span><b>Crisis help</b><small>Talk to a person now</small></span></button>
-      ${account() ? `<button class="row-btn" id="sign-out">${icon('logout')}<span><b>Log out</b><small>Your data stays on this device</small></span></button>`
-    : auth.configured ? `<button class="row-btn" data-go="login">${icon('login')}<span><b>Log in</b><small>Or create a free account</small></span></button>` : ''}
       <button class="row-btn" id="export">${icon('download')}<span><b>Export my data</b><small>Download as a JSON file</small></span></button>
+    </div>
+    <div class="card links">
+      <button class="row-btn" data-go="about">${icon('info')}<span><b>About</b><small>What this app does</small></span></button>
+      <button class="row-btn" data-go="developer">${icon('code')}<span><b>Developer</b><small>Who made it</small></span></button>
+      ${account() ? `<button class="row-btn out" id="sign-out">${icon('logout')}<span><b>Log out</b><small>Your data stays on this device</small></span></button>`
+    : auth.configured ? `<button class="row-btn" data-go="login">${icon('login')}<span><b>Log in</b><small>Or create a free account</small></span></button>` : ''}
     </div>
   </div>`;
 

@@ -49,6 +49,15 @@ const LANGUAGES = {
   hindi: 'Reply in Hindi, in Devanagari script.',
   english: 'Reply in English.',
   bengali: 'Reply in Bengali script.',
+  odia: 'Reply in Odia, in Odia script.',
+  tamil: 'Reply in Tamil, in Tamil script.',
+  telugu: 'Reply in Telugu, in Telugu script.',
+  marathi: 'Reply in Marathi, in Devanagari script.',
+  gujarati: 'Reply in Gujarati, in Gujarati script.',
+  punjabi: 'Reply in Punjabi, in Gurmukhi script.',
+  kannada: 'Reply in Kannada, in Kannada script.',
+  malayalam: 'Reply in Malayalam, in Malayalam script.',
+  urdu: 'Reply in Urdu, in Urdu script.',
 };
 
 function buildHistory(messages) {
@@ -63,7 +72,7 @@ function buildHistory(messages) {
 
 /* ── POST /api/chat  (streaming SSE) ── */
 router.post('/', async (req, res) => {
-  const { messages, emotion, language = 'auto', stream = true } = req.body;
+  const { messages, emotion, language = 'english', stream = true } = req.body;
 
   const valid = Array.isArray(messages) && messages.length > 0 && messages.length <= 40
     && messages.every(m => m && typeof m.content === 'string' && m.content.length <= 4000);
@@ -74,7 +83,7 @@ router.post('/', async (req, res) => {
   const lastMsg = messages[messages.length - 1];
   const context = [
     emotion?.dominant ? `[Mood: ${String(emotion.dominant).slice(0, 30)}]` : '',
-    `[${LANGUAGES[language] || LANGUAGES.auto}]`,
+    `[${LANGUAGES[language] || LANGUAGES.english}]`,
   ].filter(Boolean).join(' ');
   const userText = `${context}\n\n${lastMsg.content}`;
 
@@ -126,7 +135,7 @@ router.post('/', async (req, res) => {
 
 /* ── POST /api/chat/suggest ── */
 router.post('/suggest', async (req, res) => {
-  const { emotion, context = '', language = 'auto' } = req.body;
+  const { emotion, context = '', language = 'english' } = req.body;
   if (!emotion) return res.status(400).json({ error: '`emotion` is required' });
 
   try {
@@ -141,7 +150,7 @@ ${context ? `Context: ${context}` : ''}
 
 Write ONE warm short opening message like a caring friend checking in.
 Naturally mention 1 music suggestion (Hindi/Indian preferred) + 1 small activity.
-Max 55 words. ${LANGUAGES[language] || LANGUAGES.auto} If unsure, use Hinglish. Be genuine and warm. No suggested replies.
+Max 55 words. ${LANGUAGES[language] || LANGUAGES.english}  Be genuine and warm. No suggested replies.
 Put the song you mention on its own last line as {{Song title - Singer}}.`;
 
     const result = await model.generateContent(prompt);

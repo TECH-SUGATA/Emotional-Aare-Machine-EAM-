@@ -1,6 +1,6 @@
 /* All user data lives in this browser (localStorage). Every key starts with "eam_".
    When someone is signed in, their data is kept under "eam_u_<account id>_" so accounts never mix. */
-const DEFAULTS = { name: '', theme: 'aether', musicLang: 'hindi', chatLang: 'auto', textSize: 'normal', reduceMotion: false };
+const DEFAULTS = { name: '', theme: 'aether', musicLang: 'hindi', chatLang: 'english', textSize: 'normal', reduceMotion: false, en1: true };
 
 const PERSONAL = ['settings', 'moods', 'journal', 'checkins', 'favs', 'history', 'deleted', 'sync'];
 
@@ -196,6 +196,8 @@ export function wipeData() {
       if (saved?.theme === 'nebula') write('settings', { ...saved, theme: 'aether' });
       write('ui2', true);
     }
+    const chosen = read('settings', null); // English is now the default chat language
+    if (chosen && !chosen.en1) write('settings', { ...chosen, en1: true, chatLang: chosen.chatLang === 'auto' ? 'english' : chosen.chatLang });
     ['user', 'sid', 'scans', 'songs', 'liked'].forEach(k => localStorage.removeItem('eam_' + k));
   } catch { /* storage blocked: the app still runs, nothing is kept */ }
 })();

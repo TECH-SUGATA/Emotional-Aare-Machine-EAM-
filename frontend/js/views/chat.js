@@ -6,6 +6,7 @@ import { request } from '../api.js';
 import { isCrisis, CRISIS_HTML } from '../safety.js';
 import { CHAT_LANGS } from './profile.js';
 import { search as searchMusic } from './music.js';
+import { micButton, stopListening } from '../voice.js';
 
 const STARTERS = {
   english: ['How are you? I want to talk', 'Suggest songs for my mood', 'I feel stressed', 'Help me calm down'],
@@ -13,7 +14,15 @@ const STARTERS = {
   hinglish: ['Mujhe baat karni hai', 'Mere mood ke liye gaana batao', 'Thoda stress ho raha hai', 'Mind shaant karna hai'],
   bengali: ['আমি একটু কথা বলতে চাই', 'আমার মুডের জন্য একটা গান বলো', 'আমার খুব চাপ লাগছে', 'মন শান্ত করতে সাহায্য করো'],
 };
-STARTERS.auto = ['Mujhe baat karni hai', 'Suggest a song for my mood', 'मुझे तनाव हो रहा है', 'Help me calm down'];
+/* The language the microphone listens for. */
+const SPEECH = { english: 'en-IN', hinglish: 'hi-IN', hindi: 'hi-IN', bengali: 'bn-IN', odia: 'or-IN', tamil: 'ta-IN', telugu: 'te-IN',
+  marathi: 'mr-IN', gujarati: 'gu-IN', punjabi: 'pa-IN', kannada: 'kn-IN', malayalam: 'ml-IN', urdu: 'ur-IN', auto: 'en-IN' };
+const HELLO = {
+  english: name => `Hello${name}! I am EAM. How is your day going? You can type or speak, in the language you like.`,
+  hinglish: name => `Namaste${name}! Main EAM hoon. Aaj kaisa chal raha hai? Aap type ya bol sakte ho.`,
+  hindi: name => `नमस्ते${name}! मैं EAM हूँ। आज आपका दिन कैसा चल रहा है?`,
+  bengali: name => `নমস্কার${name}! আমি EAM। আজ আপনার দিন কেমন যাচ্ছে?`,
+};
 
 const el = screen('chat', `
   <header class="phd">
@@ -31,10 +40,11 @@ const el = screen('chat', `
     <div class="chat-qbtns" id="chat-suggestions" aria-label="Suggested replies"></div>
     <form class="chat-input-row" id="chat-form">
       <label class="sr-only" for="chat-input">Your message</label>
-      <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Hindi, English ya Hinglish mein likho…"></textarea>
+      <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Type or speak…"></textarea>
+      <button type="button" class="mic" id="chat-mic" aria-label="Speak your message">${icon('mic')}</button>
       <button class="send-btn" id="chat-send" aria-label="Send">${icon('send', true)}</button>
     </form>
-    <p class="chat-note">AI can be wrong. Not a therapist. Messages go to Google Gemini.</p>
+    <p class="chat-note">AI can be wrong. Not a therapist. Messages go to Google Gemini. Voice input uses your browser's speech service.</p>
   </div>`);
 el.classList.remove('page-scroll');
 
@@ -56,7 +66,7 @@ function bubble(role, text = '') {
 function suggest(list) {
   $('#chat-suggestions', el).innerHTML = list.map(t => `<button type="button" class="qbtn">${esc(t)}</button>`).join('');
 }
-const starters = () => suggest(STARTERS[settings().chatLang] || STARTERS.auto);
+const starters = () => suggest(STARTERS[settings().chatLang] || STARTERS.english);
 
 /* The model marks songs as {{one|two}} and ends with replies as [[one|two]]; both become buttons, not text. */
 const parts = (full, open, max) => (full.match(open)?.[1] || '').split('|').map(s => s.trim()).filter(Boolean).slice(0, max);
@@ -88,6 +98,7 @@ function playSong(name) {
 async function send(text) {
   text = text.trim();
   if (!text || busy) return;
+  stopListening();
   busy = true;
   const mine = session;
   $('#chat-send', el).disabled = true;
@@ -169,8 +180,8 @@ async function send(text) {
 }
 
 async function greet() {
-  const name = settings().name, today = todayMood(), mine = session;
-  const hello = `Namaste${name ? ' ' + name : ''}! Main EAM hoon. Aaj kaisa chal raha hai? Hindi, English ya Hinglish, jo aapko pasand ho.`;
+  const name = settings().name.split(' ')[0], today = todayMood(), mine = session;
+  const hello = (HELLO[settings().chatLang] || HELLO.english)(name ? ' ' + name : '');
   const first = bubble('ai', today ? '…' : hello);
   if (!today) return;
   let text = hello, songs = [];
@@ -195,6 +206,11 @@ function clear() {
   greet();
 }
 
+micButton($('#chat-mic', el), {
+  lang: () => SPEECH[settings().chatLang] || 'en-IN',
+  onText: text => { input.value = text.slice(0, 2000); input.dispatchEvent(new Event('input')); },
+}); // the words stay in the box, so they can be checked before sending
+
 $('#chat-form', el).addEventListener('submit', e => { e.preventDefault(); send(input.value); });
 input.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); }
@@ -203,11 +219,15 @@ input.addEventListener('input', () => { input.style.height = 'auto'; input.style
 $('#chat-suggestions', el).addEventListener('click', e => { const b = e.target.closest('.qbtn'); if (b) send(b.textContent); });
 body.addEventListener('click', e => { const b = e.target.closest('[data-song]'); if (b) playSong(b.dataset.song); });
 $('#chat-clear', el).addEventListener('click', () => { clear(); window.toast('Chat cleared'); });
-$('#chat-lang', el).addEventListener('change', e => { saveSettings({ chatLang: e.target.value }); starters(); });
+$('#chat-lang', el).addEventListener('change', e => {
+  stopListening();
+  saveSettings({ chatLang: e.target.value });
+  messages.length ? starters() : clear(); // nothing sent yet: greet again in the new language
+});
 
 onPage('chat', () => {
   const today = todayMood();
   $('#chat-mood', el).textContent = today ? `Mood: ${mood(today.mood).emoji} ${mood(today.mood).label}` : 'Mood: not set';
   $('#chat-lang', el).value = settings().chatLang;
   if (!body.children.length) { starters(); greet(); }
-});
+}, stopListening);

@@ -19,6 +19,7 @@ app.insertAdjacentHTML('afterbegin', `
   <dialog id="more" class="sheet" aria-label="More">
     <div class="sheet-head"><h2>More</h2><form method="dialog"><button class="icon-btn" aria-label="Close">${icon('close')}</button></form></div>
     <div class="tiles" id="more-tiles"></div>
+    <div class="more-foot" id="more-foot"></div>
   </dialog>
   <dialog id="search" class="popup" aria-label="Search">
     <div class="sheet-head"><label class="sr-only" for="search-input">Search</label>
@@ -49,12 +50,12 @@ document.addEventListener('eam:page', e => {
 });
 
 /* ── More menu ── */
-export const extraTiles = []; // other modules may add { label, icon, run, show }
+export const accountRows = []; // other modules may add { label, sub, icon, run, show }
 const TILES = [
   ['journal', 'book_2', 'Journal'], ['insights', 'bar_chart', 'Charts'], ['calm', 'self_improvement', 'Calm'],
   ['favs', 'favorite', 'Favourites'], ['privacy', 'shield_lock', 'Privacy'], ['profile', 'settings', 'Settings'],
-  ['about', 'info', 'About'], ['developer', 'code', 'Developer'],
 ];
+const FOOT = [['about', 'info', 'About', 'What this app does'], ['developer', 'code', 'Developer', 'Who made it']];
 
 function openFavourites() {
   window.navigate('music');
@@ -64,12 +65,22 @@ function openFavourites() {
 export function openMore() {
   const tiles = TILES.map(([go, ic, label]) => ({ icon: ic, label, run: () => (go === 'favs' ? openFavourites() : window.navigate(go)) }));
   if (!installed()) tiles.push({ icon: 'download', label: 'Install', run: install });
-  tiles.push(...extraTiles.filter(t => !t.show || t.show()));
   $('#more-tiles').replaceChildren(...tiles.map(t => {
     const b = document.createElement('button');
     b.className = 'tile';
     b.innerHTML = `${icon(t.icon)}<span>${esc(t.label)}</span>`;
     b.addEventListener('click', () => { $('#more').close(); t.run(); });
+    return b;
+  }));
+  const rows = [
+    ...FOOT.map(([page, ic, label, sub]) => ({ icon: ic, label, sub, run: () => window.navigate(page) })),
+    ...accountRows.filter(r => !r.show || r.show()),
+  ];
+  $('#more-foot').replaceChildren(...rows.map(r => {
+    const b = document.createElement('button');
+    b.className = 'row-btn' + (r.icon === 'logout' ? ' out' : '');
+    b.innerHTML = `${icon(r.icon)}<span><b>${esc(r.label)}</b><small>${esc(r.sub)}</small></span>${icon('chevron_right')}`;
+    b.addEventListener('click', () => { $('#more').close(); r.run(); });
     return b;
   }));
   $('#more').showModal();

@@ -2,7 +2,7 @@
 import { $, icon, screen } from '../ui.js';
 import { read, write, account, hasGuestData } from '../store.js';
 import * as auth from '../auth.js';
-import { extraTiles } from '../shell.js';
+import { accountRows } from '../shell.js';
 
 const el = screen('login');
 let creating = false;
@@ -129,10 +129,10 @@ document.addEventListener('eam:page', e => {
 export const needsLogin = () => auth.configured && !account() && !read('guest', false);
 
 /* ── More menu ── */
-extraTiles.push(
+accountRows.push(
   {
-    icon: 'logout', label: 'Log out', show: () => !!account(),
+    icon: 'logout', label: 'Log out', sub: 'Your data stays on this device', show: () => !!account(),
     run: () => auth.signOut().catch(err => window.toast(auth.errorText(err))),
   },
-  { icon: 'login', label: 'Log in', show: () => auth.configured && !account(), run: () => window.navigate('login') },
+  { icon: 'login', label: 'Log in', sub: 'Or create a free account', show: () => auth.configured && !account(), run: () => window.navigate('login') },
 );
