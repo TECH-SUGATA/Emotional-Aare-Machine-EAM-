@@ -31,7 +31,7 @@
 })();
 
 /* ── Navigation ── */
-const NAV_PAGES=['home','scan','insights','music','chat','journal','profile','calm','privacy'];
+const NAV_PAGES=['home','scan','insights','music','chat','journal','profile','calm','privacy','about','developer'];
 function navigate(pageId){
   const cur=document.querySelector('.page.active'),next=document.getElementById('page-'+pageId);
   if(!next||cur===next)return;

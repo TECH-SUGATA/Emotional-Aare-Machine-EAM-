@@ -5,6 +5,7 @@ import { showCrisisHelp } from '../safety.js';
 import { API } from '../api.js';
 
 export const THEMES = {
+  aether: ['#081216', '#101c23', '#2dd4bf', '#22a9c9', '#ff5c8a'],
   nebula: ['#04060f', '#080d1a', '#00e5ff', '#bf5fff', '#ff2d78'],
   solar: ['#0f0600', '#1a0d03', '#ffb347', '#ff8a3d', '#ff6b6b'],
   forest: ['#010a06', '#06160f', '#00f5a0', '#00d4aa', '#7be35f'],
@@ -15,10 +16,13 @@ export const MUSIC_LANGS = { hindi: 'Hindi', english: 'English', bengali: 'Benga
 export const CHAT_LANGS = { auto: 'Auto (match me)', hinglish: 'Hinglish', hindi: 'Hindi', english: 'English', bengali: 'Bengali' };
 
 export function applySettings(s = settings()) {
-  const [bg, bg2, cyan, violet, magenta] = THEMES[s.theme] || THEMES.nebula;
+  const [bg, bg2, cyan, violet, magenta] = THEMES[s.theme] || THEMES.aether;
   const root = document.documentElement.style;
   Object.entries({ '--bg': bg, '--bg2': bg2, '--cyan': cyan, '--violet': violet, '--magenta': magenta })
     .forEach(([k, v]) => root.setProperty(k, v));
+  const teal = s.theme === 'aether';
+  root.setProperty('--border', teal ? 'rgba(45,212,191,.18)' : 'rgba(255,255,255,.08)');
+  root.setProperty('--border2', teal ? 'rgba(45,212,191,.3)' : 'rgba(255,255,255,.14)');
   $('meta[name="theme-color"]')?.setAttribute('content', bg);
   document.body.classList.toggle('text-large', s.textSize === 'large');
   document.body.classList.toggle('reduce-motion', !!s.reduceMotion);

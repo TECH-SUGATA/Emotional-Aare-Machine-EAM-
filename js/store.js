@@ -1,5 +1,5 @@
 /* All user data lives in this browser (localStorage). Every key starts with "eam_". */
-const DEFAULTS = { name: '', theme: 'nebula', musicLang: 'hindi', chatLang: 'auto', textSize: 'normal', reduceMotion: false };
+const DEFAULTS = { name: '', theme: 'aether', musicLang: 'hindi', chatLang: 'auto', textSize: 'normal', reduceMotion: false };
 
 export function read(key, fallback) {
   try {
@@ -100,6 +100,11 @@ export const wipeData = () => ownKeys().forEach(k => localStorage.removeItem(k))
     if (old) {
       if (!read('settings', null)) write('settings', { ...DEFAULTS, name: old.name || '' });
       write('onboarded', true);
+    }
+    if (!read('ui2', false)) { // new look: move people off the old default theme once
+      const saved = read('settings', null);
+      if (saved?.theme === 'nebula') write('settings', { ...saved, theme: 'aether' });
+      write('ui2', true);
     }
     ['user', 'sid', 'scans', 'songs', 'liked'].forEach(k => localStorage.removeItem('eam_' + k));
   } catch { /* storage blocked: the app still runs, nothing is kept */ }

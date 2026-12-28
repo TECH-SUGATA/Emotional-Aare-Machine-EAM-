@@ -1,6 +1,6 @@
 /* Daily check-in streak, shown on Home. */
 import { $, icon } from '../ui.js';
-import { checkins, checkIn, streak, dayKey, daysAgo } from '../store.js';
+import { checkins, checkIn, streak, dayKey, daysAgo, settings } from '../store.js';
 
 function render(container) {
   let box = $('#streak', container);
@@ -24,7 +24,7 @@ function render(container) {
     <ul class="week">${week}</ul>`;
   $('#check-in', box).addEventListener('click', () => {
     checkIn();
-    render(container);
+    document.dispatchEvent(new CustomEvent('eam:settings', { detail: settings() })); // refresh Home
     window.toast('Checked in for today');
   });
 }

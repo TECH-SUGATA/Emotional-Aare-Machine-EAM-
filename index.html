@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="theme-color" content="#04060f"/>
+<meta name="theme-color" content="#081216"/>
 <meta name="description" content="Mood check-ins, music, journal and breathing."/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" href="icons/icon-192.png"/>
@@ -25,11 +25,11 @@
 <!-- Bottom Nav -->
 <nav id="bottom-nav" aria-label="Main">
   <div class="nav-items">
-    <button class="nav-item" id="ni-home" onclick="navigate('home')"><span class="ms" aria-hidden="true">home</span><span class="nav-label">Home</span></button>
-    <button class="nav-item" id="ni-chat" onclick="navigate('chat')"><span class="ms" aria-hidden="true">forum</span><span class="nav-label">Chat</span></button>
-    <button class="nav-item" id="ni-music" onclick="navigate('music')"><span class="nav-center-btn"><span class="ms mf" aria-hidden="true">music_note</span></span><span class="nav-label">Music</span></button>
-    <button class="nav-item" id="ni-journal" onclick="navigate('journal')"><span class="ms" aria-hidden="true">book_2</span><span class="nav-label">Journal</span></button>
-    <button class="nav-item" id="ni-profile" onclick="navigate('profile')"><span class="ms" aria-hidden="true">person</span><span class="nav-label">Profile</span></button>
+    <button class="nav-item" id="ni-home" onclick="navigate('home')"><span class="nav-ic"><span class="ms" aria-hidden="true">home</span></span><span class="nav-label">Home</span></button>
+    <button class="nav-item" id="ni-scan" onclick="navigate('scan')"><span class="nav-ic"><span class="ms" aria-hidden="true">face</span></span><span class="nav-label">Scan</span></button>
+    <button class="nav-item" id="ni-music" onclick="navigate('music')"><span class="nav-ic"><span class="ms" aria-hidden="true">music_note</span></span><span class="nav-label">Music</span></button>
+    <button class="nav-item" id="ni-chat" onclick="navigate('chat')"><span class="nav-ic"><span class="ms" aria-hidden="true">forum</span></span><span class="nav-label">Chat</span></button>
+    <button class="nav-item" id="ni-more"><span class="nav-ic"><span class="ms" aria-hidden="true">more_horiz</span></span><span class="nav-label">More</span></button>
   </div>
 </nav>
 
@@ -48,6 +48,8 @@
 <script type="module" src="js/views/chat.js"></script>
 <script type="module" src="js/views/profile.js"></script>
 <script type="module" src="js/pwa.js"></script>
+<script type="module" src="js/shell.js"></script>
+<script type="module" src="js/views/about.js"></script>
 <script type="module" src="js/views/privacy.js"></script>
 <script type="module" src="js/views/welcome.js"></script>
 </body>

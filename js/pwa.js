@@ -1,28 +1,34 @@
-/* Registers the service worker and offers installation when the browser allows it. */
-import { $, icon, onPage } from './ui.js';
+/* Registers the service worker and offers installation. */
+import { $ } from './ui.js';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 let prompt = null;
-const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+export const installed = () => matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
 
-function addRow() {
-  const list = $('#profile-links');
-  if (!list || installed() || $('#install-row')) return;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; });
+addEventListener('appinstalled', () => { prompt = null; window.toast('EAM is installed'); });
+
+/** Uses the browser's install prompt, or explains how to install by hand. */
+export async function install() {
   if (prompt) {
-    list.insertAdjacentHTML('afterbegin', `<button class="row-btn" id="install-row">${icon('install_mobile')}<span><b>Install app</b><small>Add EAM to your home screen</small></span></button>`);
-    $('#install-row').addEventListener('click', async () => {
-      prompt.prompt();
-      await prompt.userChoice;
-      prompt = null;
-      $('#install-row')?.remove();
-    });
-  } else if (isIos) {
-    list.insertAdjacentHTML('afterbegin', `<p class="row-btn" id="install-row">${icon('ios_share')}<span><b>Install on iPhone or iPad</b><small>In Safari, tap Share, then Add to Home Screen</small></span></p>`);
+    prompt.prompt();
+    await prompt.userChoice;
+    prompt = null;
+    return;
   }
+  let dlg = $('#install-help');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'install-help';
+    dlg.className = 'popup';
+    dlg.setAttribute('aria-label', 'How to install');
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    dlg.innerHTML = `<h2>Install EAM</h2>
+      <p>${ios ? 'In Safari, tap the Share button, then <b>Add to Home Screen</b>.'
+    : 'Open your browser menu, then choose <b>Install app</b> or <b>Add to Home screen</b>.'}</p>
+      <form method="dialog"><button class="btn btn-primary btn-sm">OK</button></form>`;
+    $('.app').appendChild(dlg);
+  }
+  dlg.showModal();
 }
-
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; addRow(); });
-addEventListener('appinstalled', () => { prompt = null; $('#install-row')?.remove(); });
-onPage('profile', addRow);
