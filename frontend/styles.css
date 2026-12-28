@@ -501,3 +501,33 @@ fieldset.themes{grid-template-columns:repeat(3,1fr)}
 .saved .sec-h{margin-top:14px}
 .saved .sec-h small{font-weight:400;text-transform:none;letter-spacing:0}
 .result-note{font-size:13px;color:var(--text2);margin-bottom:8px}
+
+/* ═══ PREMIUM LAYER ═══ */
+.app{overflow:clip} /* scrolling to something must never push the top and bottom bars away */
+.card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.022));box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.btn,.chip,.action,.stat,.row-btn,.tile,.nav-item,.chat-song,.quick button,.week{transition:transform .12s ease,background .2s ease,border-color .2s ease}
+.btn:active,.chip:active,.action:active,.stat:active,.tile:active,.chat-song:active,.quick button:active,.week:active{transform:scale(.96)}
+.page.active .inner>*{animation:rise .42s cubic-bezier(.2,.7,.3,1) backwards}
+.page.active .inner>*:nth-child(2){animation-delay:.04s}
+.page.active .inner>*:nth-child(3){animation-delay:.08s}
+.page.active .inner>*:nth-child(4){animation-delay:.12s}
+.page.active .inner>*:nth-child(n+5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.actions .action>.ms{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--cyan) 16%,transparent)}
+.today{background:radial-gradient(120% 100% at 50% 0%,color-mix(in srgb,var(--mood) 20%,transparent),transparent 72%),rgba(255,255,255,.03)}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:10px 0 14px}
+.quick button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer}
+.quick span{font-size:22px}
+.quick small{font-size:9.5px;color:var(--text2);max-width:100%;overflow:hidden}
+#home-follow{margin-top:14px}
+.week{width:100%;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:14px 8px;color:var(--text);cursor:pointer;margin-bottom:14px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px}
+.day small{font-size:11px;color:var(--text2)}
+.day i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;border:1.5px dashed var(--border2);background:color-mix(in srgb,var(--c) 20%,transparent)}
+.day.is-today small{color:var(--cyan);font-weight:700}
+.day.is-today i{border:1.5px solid var(--cyan)}
+.skel{display:flex;flex-direction:column;gap:8px}
+.skel i{height:60px;border-radius:16px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04)) 0 0/200% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.reduce-motion .page.active .inner>*,.reduce-motion .skel i{animation:none}
+@media (prefers-reduced-motion:reduce){.page.active .inner>*,.skel i{animation:none}}

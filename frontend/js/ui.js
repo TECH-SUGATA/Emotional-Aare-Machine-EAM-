@@ -4,6 +4,9 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const icon = (name, filled = false) => `<span class="ms${filled ? ' mf' : ''}" aria-hidden="true">${name}</span>`;
 
+/** Grey placeholder rows while a list loads. */
+export const skeleton = text => `<p class="fine" role="status">${text}</p><div class="skel" aria-hidden="true">${'<i></i>'.repeat(4)}</div>`;
+
 /** Creates (or returns) a screen. Screens use id="page-<name>" so navigate('<name>') can show them. */
 export function screen(name, html) {
   let el = document.getElementById('page-' + name);

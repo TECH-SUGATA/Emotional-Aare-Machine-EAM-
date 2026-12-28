@@ -1,8 +1,8 @@
 /* Music: songs picked by mood and language. */
-import { $, $$, esc, icon, screen, header, onPage } from '../ui.js';
+import { $, $$, esc, icon, screen, header, onPage, skeleton } from '../ui.js';
 import { settings, saveSettings, todayMood, read, write, favourites, toggleFavourite, history } from '../store.js';
 import { mood, moodChips, selectChip } from '../moods.js';
-import { request, spinner } from '../api.js';
+import { request } from '../api.js';
 import * as player from '../player.js';
 import { searchSongs, toTrack } from '../songs.js';
 import { MUSIC_LANGS } from './profile.js';
@@ -109,7 +109,7 @@ async function load(force = false) {
   let data = !force && cache[key] && Date.now() - cache[key].at < CACHE_MS ? cache[key].data : null;
   if (!data) {
     label.textContent = '';
-    $('#songs', el).innerHTML = spinner('Finding songs… a sleeping server can take a minute');
+    $('#songs', el).innerHTML = skeleton('Finding songs… a sleeping server can take a minute');
     try {
       const raw = await (await request(`/api/music/recommend?emotion=${mood(selected).music}&language=${lang}&max=12`)).json();
       data = {
@@ -142,7 +142,7 @@ export async function search(query, playFirst = false) {
   $('#song-q', el).value = query;
   showTab('search');
   results = [];
-  box.innerHTML = spinner('Searching… a sleeping server can take a minute');
+  box.innerHTML = skeleton('Searching… a sleeping server can take a minute');
   try {
     const list = await searchSongs(query);
     if (mine !== searched) return;
