@@ -13,6 +13,7 @@
 
 ## Features
 
+- Optional login (email or Google) with Firebase, or use it without an account
 - Onboarding that explains camera use before asking for permission
 - Home screen with today's mood and quick actions
 - Facial expression scan on the device (`face-api.js`), or manual mood choice
@@ -38,10 +39,12 @@
 │   ├── app.js              Background, navigation, toasts
 │   ├── store.js            Data kept in the browser
 │   ├── api.js              Backend requests and error messages
+│   ├── config.js           Your Firebase web config (empty = no login)
+│   ├── auth.js             Firebase login
 │   ├── player.js           YouTube player and queue
 │   ├── moods.js            Mood list
 │   ├── safety.js           Crisis phrase check and help
-│   ├── ui.js, a11y.js, pwa.js
+│   ├── ui.js, a11y.js, pwa.js, shell.js
 │   └── views/              One file per screen
 ├── server.js               Express server (API and frontend files)
 ├── chat.js                 /api/chat
@@ -67,6 +70,15 @@ Open http://localhost:3000. The camera works on `localhost` or HTTPS only.
 
 Never commit `.env`. The server only serves the frontend files it lists, so `.env` and backend code are not downloadable from it.
 
+## Turn on login (optional, free)
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project.
+2. Authentication → Sign-in method: enable **Email/Password** and **Google**.
+3. Authentication → Settings → Authorised domains: add `tech-sugata.github.io` (and your backend domain if you open the app there).
+4. Project settings → Your apps → add a **Web app**, then copy `apiKey`, `authDomain`, `projectId` and `appId` into `js/config.js` and commit.
+
+The web config is meant to be public. Never commit a service account key.
+
 ## Deploying
 
 - **Frontend:** GitHub Pages can serve this repository from the root of `main`.
@@ -78,7 +90,8 @@ If you add a new frontend file, list it in `sw.js`. A new file in the repository
 ## Privacy
 
 - Camera video is analysed on the device and never uploaded or saved.
-- Moods, journal, favourites, history and settings stay in the browser (`localStorage`). There is no account or database.
+- Moods, journal, favourites, history and settings stay in the browser (`localStorage`), kept separately for each account.
+- With login turned on, Firebase stores the email, name and sign-in details. It does not receive moods or notes.
 - Chat messages and today's mood go to Google Gemini. On the free tier Google may use them and human reviewers may read them, and users must be 18 or older. Check the [current terms](https://ai.google.dev/gemini-api/terms), including the rules for the UK and Europe, before sharing your app.
 - Music searches go to YouTube. Fonts and the face model load from Google Fonts and jsDelivr.
 

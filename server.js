@@ -60,16 +60,18 @@ wss.on('connection', (ws) => {
 app.set('trust proxy', 1); // Render runs behind one proxy; rate limits are per visitor
 app.use(helmet({
   crossOriginEmbedderPolicy: false,
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // the Google sign-in window reports back
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, // YouTube embeds need a referrer
   contentSecurityPolicy: {
     directives: {
-      'script-src': ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://www.youtube.com'],
+      'script-src': ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://www.youtube.com', 'https://www.gstatic.com', 'https://apis.google.com'],
       'script-src-attr': ["'unsafe-inline'"],
       'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       'font-src': ["'self'", 'https://fonts.gstatic.com'],
       'img-src': ["'self'", 'data:', 'blob:', 'https://i.ytimg.com'],
-      'connect-src': ["'self'", 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'],
-      'frame-src': ['https://www.youtube.com'],
+      'connect-src': ["'self'", 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com',
+        'https://www.gstatic.com', 'https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com'],
+      'frame-src': ['https://www.youtube.com', 'https://*.firebaseapp.com'],
       'upgrade-insecure-requests': null,
     },
   },

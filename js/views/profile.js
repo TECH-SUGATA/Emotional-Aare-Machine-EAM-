@@ -1,6 +1,7 @@
 /* Profile and settings. Also applies the saved settings when the app starts. */
 import { $, $$, esc, icon, screen, header, onPage } from '../ui.js';
-import { settings, saveSettings, exportData } from '../store.js';
+import { settings, saveSettings, exportData, account } from '../store.js';
+import * as auth from '../auth.js';
 import { showCrisisHelp } from '../safety.js';
 import { API } from '../api.js';
 
@@ -40,7 +41,7 @@ function render() {
     <div class="prof-top">
       <div class="prof-av" aria-hidden="true">${esc((s.name || 'E')[0].toUpperCase())}</div>
       <p class="prof-name">${esc(s.name || 'Friend')}</p>
-      <p class="fine">No account. Everything is stored in this browser.</p>
+      <p class="fine">${account() ? `Signed in as ${esc(account().email)}` : 'No account. Everything is stored in this browser.'}</p>
     </div>
     <div class="card">
       ${field('set-name', 'Your name', `<input id="set-name" maxlength="30" value="${esc(s.name)}" autocomplete="given-name"/>`)}
@@ -61,6 +62,8 @@ function render() {
       <button class="row-btn" data-go="privacy">${icon('shield_lock')}<span><b>Privacy</b><small>What is stored, and delete my data</small></span></button>
       <button class="row-btn" data-go="calm">${icon('self_improvement')}<span><b>Calm corner</b><small>Breathing and grounding</small></span></button>
       <button class="row-btn" id="crisis-help">${icon('call')}<span><b>Crisis help</b><small>Talk to a person now</small></span></button>
+      ${account() ? `<button class="row-btn" id="sign-out">${icon('logout')}<span><b>Log out</b><small>Your data stays on this device</small></span></button>`
+    : auth.configured ? `<button class="row-btn" data-go="login">${icon('login')}<span><b>Log in</b><small>Or create a free account</small></span></button>` : ''}
       <button class="row-btn" id="export">${icon('download')}<span><b>Export my data</b><small>Download as a JSON file</small></span></button>
     </div>
   </div>`;
@@ -75,6 +78,7 @@ function render() {
     $$('[data-theme]', el).forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); });
   }));
   $('#crisis-help', el).addEventListener('click', showCrisisHelp);
+  $('#sign-out', el)?.addEventListener('click', () => auth.signOut().catch(err => window.toast(auth.errorText(err))));
   $('#export', el).addEventListener('click', downloadData);
   $('#check-server', el).addEventListener('click', checkServer);
 }

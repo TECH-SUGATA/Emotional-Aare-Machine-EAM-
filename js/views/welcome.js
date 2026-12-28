@@ -1,6 +1,7 @@
 /* First-run onboarding: what the app does, how the camera is used, then permission. */
 import { $, $$, icon, screen } from '../ui.js';
 import { write, read, saveSettings, settings } from '../store.js';
+import { needsLogin } from './login.js';
 
 const orb = name => `<div class="welcome-orb">${icon(name, true)}</div>`;
 
@@ -34,7 +35,7 @@ const el = screen('welcome', `
       <label class="sr-only" for="welcome-name">Your name (optional)</label>
       <div class="input-wrap no-icon"><input id="welcome-name" maxlength="30" autocomplete="given-name" placeholder="Name (optional)"/></div>
       <button class="btn btn-primary" id="finish">Start</button>
-      <p class="fine">No account needed. Your data stays in this browser.</p>
+      <p class="fine">Your moods and notes stay in this browser.</p>
     </div>
     <div class="dots" aria-hidden="true"><i class="dot active"></i><i class="dot"></i><i class="dot"></i></div>
   </div>`);
@@ -73,4 +74,5 @@ $('#finish', el).addEventListener('click', () => {
   window.navigate('home');
 });
 
-window.navigate(read('onboarded', false) ? 'home' : 'welcome');
+$('#welcome-name', el).value = settings().name;
+window.navigate(needsLogin() ? 'login' : read('onboarded', false) ? 'home' : 'welcome');

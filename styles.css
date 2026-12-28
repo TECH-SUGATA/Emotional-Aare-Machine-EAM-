@@ -443,3 +443,27 @@ fieldset.themes{grid-template-columns:repeat(3,1fr)}
 .prof-av{background:linear-gradient(135deg,var(--cyan),var(--violet))}
 /* large text zooms .inner by 1.13, so shrink the ticker's edge margins to match */
 .text-large .ticker{margin-left:calc(-20px / 1.13);margin-right:calc(-20px / 1.13)}
+
+/* ═══ LOGIN ═══ */
+.login{display:flex;flex-direction:column;align-items:stretch;gap:10px;max-width:420px;width:100%;margin:auto;text-align:center}
+.login-logo{width:64px;height:64px;margin:0 auto;border-radius:20px;display:grid;place-items:center;font-size:32px;color:#06181a;background:linear-gradient(135deg,var(--cyan),var(--violet))}
+.login-logo .ms{font-size:34px}
+.login-h{font:800 28px var(--font-d);margin-top:6px}
+.login form{text-align:left;display:flex;flex-direction:column;gap:8px}
+.field-label{font-size:13px;font-weight:600;color:var(--text2)}
+.login .input-wrap{position:relative}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;background:none;border:0;color:var(--text2);cursor:pointer;display:grid;place-items:center}
+.login .input-wrap input[type=password],.login .input-wrap input[type=text]#li-pass{padding-right:52px}
+.login-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.check{display:flex;align-items:center;gap:8px;min-height:40px}
+.check input{width:18px;height:18px;accent-color:var(--cyan)}
+.link{background:none;border:0;color:var(--cyan);font:600 13px var(--font-b,inherit);cursor:pointer;padding:8px 2px;text-decoration:underline}
+.login-msg{font-size:13px;color:#ff9db4}
+.login-msg.good{color:#5ee9b5}
+.login-msg:empty{display:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--text2);font:700 11px var(--font-d);letter-spacing:.08em;text-transform:uppercase;margin:6px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border2)}
+.g{font:800 18px var(--font-d);margin-right:8px}
+.switch-mode{font-size:14px}
+.login .input-wrap>.ms{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:20px;pointer-events:none}
+.login .link{color:var(--cyan)}
