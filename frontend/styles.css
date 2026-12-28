@@ -531,3 +531,21 @@ fieldset.themes{grid-template-columns:repeat(3,1fr)}
 @keyframes shimmer{to{background-position:-200% 0}}
 .reduce-motion .page.active .inner>*,.reduce-motion .skel i{animation:none}
 @media (prefers-reduced-motion:reduce){.page.active .inner>*,.skel i{animation:none}}
+/* ═══ ABOUT AND DEVELOPER ═══ */
+.feature-list,.steps,.skills{list-style:none;margin:0;padding:0}
+.feature-list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;text-align:left}
+.feature-list .ms{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--cyan);background:color-mix(in srgb,var(--cyan) 15%,transparent)}
+.feature-list span:not(.ms){display:flex;flex-direction:column;gap:2px}
+.feature-list small{color:var(--text2);font-size:12.5px;line-height:1.5}
+.steps{counter-reset:s;text-align:left}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.steps li::before{content:counter(s);width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 13px var(--font-d);color:#06181a;background:linear-gradient(135deg,var(--cyan),var(--violet))}
+.faq{text-align:left}
+.faq details{border-top:1px solid var(--border)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-weight:600;font-size:14px;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq details[open] summary .ms{transform:rotate(180deg)}
+.faq details p{color:var(--text2);font-size:13.5px;padding-bottom:12px}
+.skills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.skills li{padding:7px 14px;border-radius:999px;font-size:12.5px;border:1px solid var(--border2);background:color-mix(in srgb,var(--cyan) 10%,transparent)}
+.dev-role{color:var(--cyan);font-weight:700;font-size:13px}
