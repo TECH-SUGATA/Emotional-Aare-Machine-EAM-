@@ -8,31 +8,39 @@ const el = screen('login');
 let creating = false;
 
 const field = (id, ic, label, attrs, extra = '') => `
-  <label class="field-label" for="${id}">${label}</label>
-  <div class="input-wrap">${icon(ic)}<input id="${id}" ${attrs}/>${extra}</div>`;
+  <div class="af">${icon(ic)}<input id="${id}" placeholder=" " ${attrs}/><label for="${id}">${label}</label>${extra}</div>`;
+const eye = `<button type="button" class="eye" id="li-eye" aria-label="Show password" aria-pressed="false">${icon('visibility')}</button>`;
+const tab = (id, text, on) => `<button type="button" id="${id}" aria-pressed="${on}">${text}</button>`;
 
 function render(keep = {}) {
-  el.innerHTML = `<div class="inner login">
-    <div class="login-logo" aria-hidden="true">${icon('flare', true)}</div>
-    <h1 class="login-h">${creating ? 'Create account' : 'Welcome back'}</h1>
-    <p class="fine">${creating ? 'Free. Your own mood check-in space.' : 'Log in to EAM Mirror'}</p>
-    <form class="card" id="login-form" novalidate>
-      ${creating ? field('li-name', 'person', 'Name', 'maxlength="30" autocomplete="name" placeholder="Your name"') : ''}
-      ${field('li-email', 'mail', 'Email', 'type="email" autocomplete="email" placeholder="you@example.com" required')}
-      ${field('li-pass', 'lock', 'Password', `type="password" autocomplete="${creating ? 'new-password' : 'current-password'}" placeholder="${creating ? 'At least 6 characters' : 'Your password'}" required`,
-    `<button type="button" class="eye" id="li-eye" aria-label="Show password" aria-pressed="false">${icon('visibility')}</button>`)}
-      <div class="login-row">
-        <label class="check"><input type="checkbox" id="li-remember"${keep.remember === false ? '' : ' checked'}/>Keep me signed in</label>
-        ${creating ? '' : '<button type="button" class="link" id="li-forgot">Forgot password?</button>'}
+  el.innerHTML = `<div class="auth">
+    <div class="auth-hero">
+      <div class="auth-logo" aria-hidden="true">${icon('flare', true)}</div>
+      <p class="auth-brand">EAM Mirror</p>
+      <h1 class="login-h">${creating ? 'Create account' : 'Welcome back'}</h1>
+      <p class="auth-sub">${creating ? 'Free. Your own mood check-in space.' : 'Log in to continue your check-ins.'}</p>
+    </div>
+    <div class="auth-sheet">
+      <div class="seg" role="group" aria-label="Log in or sign up">
+        ${tab('li-tab-in', 'Log in', !creating)}${tab('li-tab-up', 'Sign up', creating)}
       </div>
-      <p class="login-msg" id="li-msg" role="alert"></p>
-      <button class="btn btn-primary" id="li-submit">${creating ? 'Create account' : 'Log in'}</button>
-      <p class="or"><span>or continue with</span></p>
-      <button type="button" class="btn btn-secondary" id="li-google"><b class="g" aria-hidden="true">G</b>Continue with Google</button>
-    </form>
-    <p class="switch-mode">${creating ? 'Already have an account?' : 'New to EAM?'} <button type="button" class="link" id="li-mode">${creating ? 'Log in' : 'Create an account'}</button></p>
-    <button type="button" class="btn btn-ghost" id="li-guest">Continue without an account</button>
-    ${hasGuestData() ? '<p class="fine">Moods and notes already saved on this device will move into the account you log in to.</p>' : ''}
+      <form id="login-form" novalidate>
+        ${creating ? field('li-name', 'person', 'Name', 'maxlength="30" autocomplete="name" enterkeyhint="next"') : ''}
+        ${field('li-email', 'mail', 'Email', 'type="email" autocomplete="email" inputmode="email" autocapitalize="off" enterkeyhint="next" required')}
+        ${field('li-pass', 'lock', creating ? 'Password (6 or more)' : 'Password', `type="password" autocomplete="${creating ? 'new-password' : 'current-password'}" enterkeyhint="${creating ? 'next' : 'go'}" required`, eye)}
+        ${creating ? field('li-pass2', 'lock_reset', 'Confirm password', 'type="password" autocomplete="new-password" enterkeyhint="go" required') : ''}
+        <div class="login-row">
+          <label class="check"><input type="checkbox" id="li-remember"${keep.remember === false ? '' : ' checked'}/>Keep me signed in</label>
+          ${creating ? '' : '<button type="button" class="text-link" id="li-forgot">Forgot password?</button>'}
+        </div>
+        <p class="login-msg" id="li-msg" role="alert"></p>
+        <button class="btn btn-primary" id="li-submit">${creating ? 'Create account' : 'Log in'}</button>
+        <p class="or"><span>or</span></p>
+        <button type="button" class="btn btn-google" id="li-google"><b class="g" aria-hidden="true">G</b>Continue with Google</button>
+      </form>
+      <button type="button" class="text-link guest" id="li-guest">Continue without an account</button>
+      ${hasGuestData() ? '<p class="fine">Moods and notes already saved on this device will move into the account you log in to.</p>' : ''}
+    </div>
   </div>`;
   if (keep.email) $('#li-email', el).value = keep.email;
   wire();
@@ -72,19 +80,25 @@ function wire() {
   $('#li-eye', el).addEventListener('click', e => {
     const input = $('#li-pass', el), show = input.type === 'password';
     input.type = show ? 'text' : 'password';
+    const again = $('#li-pass2', el);
+    if (again) again.type = input.type;
     e.currentTarget.setAttribute('aria-pressed', show);
     e.currentTarget.innerHTML = icon(show ? 'visibility_off' : 'visibility');
   });
-  $('#li-mode', el).addEventListener('click', () => {
+  const switchTo = signup => {
+    if (busy || creating === signup) return;
     const { email, remember } = values();
-    creating = !creating;
+    creating = signup;
     render({ email, remember });
-    $('#li-email', el).focus();
-  });
+    $(signup ? '#li-tab-up' : '#li-tab-in', el).focus(); // not an input, so the phone keyboard stays closed
+  };
+  $('#li-tab-in', el).addEventListener('click', () => switchTo(false));
+  $('#li-tab-up', el).addEventListener('click', () => switchTo(true));
   $('#login-form', el).addEventListener('submit', e => {
     e.preventDefault();
     const v = values();
     if (!v.email || !v.password) return say('Enter your email and password.');
+    if (creating && $('#li-pass2', el).value !== v.password) return say('The two passwords do not match.');
     run($('#li-submit', el), () => (creating
       ? auth.signUp(v.name, v.email, v.password, v.remember)
       : auth.signIn(v.email, v.password, v.remember)));
