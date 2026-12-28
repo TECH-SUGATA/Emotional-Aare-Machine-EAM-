@@ -89,6 +89,10 @@ export function addMood(mood, source, confidence = null) {
   checkIn();
   document.dispatchEvent(new CustomEvent('eam:mood', { detail: mood }));
 }
+/* Optional details added after a check-in. "u" lets sync keep the newest copy. */
+export function updateMood(ts, patch) {
+  write('moods', moods().map(m => (m.ts === ts ? { ...m, ...patch, u: Date.now() } : m)));
+}
 export const todayMood = () => moods().filter(m => dayKey(m.ts) === dayKey()).pop() || null;
 
 /* ── Journal ── */

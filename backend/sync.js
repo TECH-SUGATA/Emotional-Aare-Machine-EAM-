@@ -98,7 +98,8 @@ function merge(stored, sent, withJournal) {
   const out = {
     deleted,
     settings: number(mine.updatedAt) > number(theirs.updatedAt) || !stored.settings ? mine : theirs,
-    moods: union(stored.moods, sent.moods, moodEntry, m => `${m.ts}:${m.mood}`, m => m.ts, 2000).reverse(),
+    moods: union(stored.moods, sent.moods, moodEntry, m => `${m.ts}:${m.mood}`, m => number(m.u) || m.ts, 2000)
+      .sort((x, y) => x.ts - y.ts),
     checkins: [...new Set([...list(stored.checkins), ...list(sent.checkins)].filter(day))].sort().slice(-800),
     favs: union(stored.favs, sent.favs, track, t => t.videoId, t => number(t.addedAt), 300)
       .filter(t => !(deleted.favs[t.videoId] >= number(t.addedAt))),

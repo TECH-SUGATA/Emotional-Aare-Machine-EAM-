@@ -1,6 +1,7 @@
 /* Live expression scan (on device) and manual mood choice. */
 import { $, $$, icon, screen, header, onPage } from '../ui.js';
-import { addMood, streak } from '../store.js';
+import { addMood, streak, moods } from '../store.js';
+import { followUp } from '../checkin.js';
 import { MOODS, fromFace, mood, moodChips, selectChip } from '../moods.js';
 
 const FACE_SRC = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
@@ -20,6 +21,7 @@ const el = screen('scan', `${header('Mood scan')}
     <div class="card result" id="result" hidden>
       <p class="fine">Your expression looks</p>
       <p class="result-name" id="result-name"></p>
+      <p class="result-note" id="result-note"></p>
       <div id="result-bars"></div>
       <button class="btn btn-secondary" id="use-face">${icon('check')}<span>Save this mood</span></button>
       <p class="fine">A guess from facial expression only. You know best how you feel.</p>
@@ -29,10 +31,7 @@ const el = screen('scan', `${header('Mood scan')}
     ${moodChips(null, 'Choose your mood')}
     <div class="card saved" id="saved" hidden role="status">
       <p id="saved-text"></p>
-      <div class="pair">
-        <button class="btn btn-primary btn-sm" data-go="music">${icon('music_note')}Music</button>
-        <button class="btn btn-secondary btn-sm" data-go="chat">${icon('forum')}Chat</button>
-      </div>
+      <div id="follow-up"></div>
     </div>
   </div>`);
 
@@ -125,6 +124,10 @@ function show() {
   current = { mood: avg[0][0], confidence: avg[0][1] };
   $('#result', el).hidden = false;
   $('#result-name', el).textContent = `${mood(current.mood).emoji} ${mood(current.mood).label}`;
+  const [, [second, secondScore]] = avg;
+  $('#result-note', el).textContent = current.confidence < 0.5
+    ? `Not very clear: it could also be ${mood(second).label.toLowerCase()}. If this is wrong, choose below.`
+    : secondScore > 0.2 ? `With a little ${mood(second).label.toLowerCase()} too.` : 'A fairly clear expression.';
   $('#result-bars', el).innerHTML = avg.slice(0, 3).map(([k, v]) => `
     <div class="bar-row"><span>${mood(k).label}</span><i><b style="width:${Math.round(v * 100)}%;background:${mood(k).color}"></b></i><span>${Math.round(v * 100)}%</span></div>`).join('');
 }
@@ -133,7 +136,8 @@ function save(key, source, confidence) {
   addMood(key, source, confidence);
   $('#saved', el).hidden = false;
   $('#saved-text', el).textContent = `Saved: ${MOODS[key].emoji} ${MOODS[key].label}. Check-in streak: ${streak()} ${streak() === 1 ? 'day' : 'days'}.`;
-  $('#saved', el).scrollIntoView({ block: 'nearest' });
+  followUp($('#follow-up', el), moods().at(-1));
+  $('#saved', el).scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 $('#cam-toggle', el).addEventListener('click', () => (stream ? stop() : start()));

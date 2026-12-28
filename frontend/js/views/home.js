@@ -29,6 +29,7 @@ function render() {
       <p class="sec-h">Today's mood</p>
       ${m ? `<p class="today-mood"><span aria-hidden="true">${m.emoji}</span> ${m.label}</p>
              <p class="today-meta">${today.source === 'camera' ? 'From a scan' : 'Chosen by you'} at ${new Date(today.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+             ${today.energy || today.why ? `<p class="today-meta">${esc([today.energy && `${today.energy} energy`, today.why?.split(',').join(', ')].filter(Boolean).join(' · '))}</p>` : ''}
              <button class="btn btn-secondary btn-sm" data-go="scan">Update</button>`
     : `<p class="today-mood">Not checked in yet</p>
              <p class="today-meta">Scan your face or pick a mood. It takes a few seconds.</p>

@@ -10,11 +10,40 @@ const el = screen('insights', `${header('Mood charts')}
       <button class="chip" data-range="30" aria-pressed="false">Month</button>
     </div>
     <div id="chart"></div>
+    <div id="patterns"></div>
   </div>`);
 
 let range = 7;
 
+const counts = list => Object.entries(list.reduce((acc, v) => ({ ...acc, [v]: (acc[v] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+const partOfDay = ts => { const h = new Date(ts).getHours(); return h < 5 ? 'at night' : h < 12 ? 'in the morning' : h < 17 ? 'in the afternoon' : h < 21 ? 'in the evening' : 'at night'; };
+
+/* Plain counts from the person's own check-ins of the last 30 days. */
+function patterns() {
+  const list = moods().filter(m => Date.now() - m.ts < 30 * 86400000);
+  if (list.length < 5) {
+    return `<div class="card"><h2 class="sec-h">Your patterns</h2><p class="chart-note">Check in ${5 - list.length} more ${5 - list.length === 1 ? 'time' : 'times'} to see patterns here.</p></div>`;
+  }
+  const lines = [];
+  const [top, n] = counts(list.map(m => m.mood))[0];
+  lines.push(['favorite', `${mood(top).label} is your most saved mood: ${n} of ${list.length} check-ins.`]);
+  const [when] = counts(list.map(m => partOfDay(m.ts)))[0];
+  lines.push(['schedule', `You check in most often ${when}.`]);
+  const tagged = list.flatMap(m => (m.why ? m.why.split(',').map(why => ({ why, mood: m.mood })) : []));
+  for (const [why, times] of counts(tagged.map(t => t.why)).slice(0, 3)) {
+    if (times < 2) continue;
+    const [with_, k] = counts(tagged.filter(t => t.why === why).map(t => t.mood))[0];
+    lines.push(['sell', `When you noted ${why.toLowerCase()} (${times}×), the mood was often ${mood(with_).label.toLowerCase()} (${k}×).`]);
+  }
+  const energy = counts(list.map(m => m.energy).filter(Boolean))[0];
+  if (energy && energy[1] >= 3) lines.push(['bolt', `Your energy was most often ${energy[0].toLowerCase()}.`]);
+  return `<div class="card"><h2 class="sec-h">Your patterns</h2>
+    <ul class="points">${lines.map(([ic, t]) => `<li>${icon(ic)}<span>${t}</span></li>`).join('')}</ul>
+    <p class="fine">From your own check-ins in the last 30 days. These are counts, not a diagnosis.</p></div>`;
+}
+
 function render() {
+  $('#patterns', el).innerHTML = patterns();
   const days = Array.from({ length: range }, (_, i) => daysAgo(range - 1 - i));
   const saved = moods();
   const perDay = days.map(d => saved.filter(m => dayKey(m.ts) === dayKey(d)));

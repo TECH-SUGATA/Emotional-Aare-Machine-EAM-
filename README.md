@@ -22,6 +22,7 @@
 - Search any song or singer and play it
 - Ask the chat for songs and play them with one tap
 - Play, pause, next, previous, shuffle, repeat, queue, favourites and history
+- Optional energy level and reasons after a check-in, ideas that may help, and simple patterns
 - Mood journal, daily check-in streak, weekly and monthly charts
 - Breathing patterns and a grounding exercise
 - Five themes, text size and reduced-motion settings
