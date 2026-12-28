@@ -566,3 +566,15 @@ fieldset.themes{grid-template-columns:repeat(3,1fr)}
 #photo-pick{margin-top:10px}
 #music-tabs{justify-content:safe center;gap:6px}
 #music-tabs .chip{flex:none;padding-left:11px;padding-right:11px}
+/* ═══ JOURNEY, SCAN QUALITY ═══ */
+.journey-goals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.journey-goals .chip{justify-content:center;width:100%}
+.scan-progress{height:6px;width:min(240px,64vw);margin:-4px auto 12px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.scan-progress[hidden]{display:none}
+.scan-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .2s}
+.quality{display:inline-block;margin:0 auto 6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--border2)}
+.quality[data-level=clear]{color:#5ee9b5}
+.quality[data-level=unsure]{color:#ffc857}
+.calib{text-align:center;margin-top:14px}
+#more-songs{margin-top:12px}
+#more-songs[hidden]{display:none}

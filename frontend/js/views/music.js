@@ -1,11 +1,11 @@
 /* Music: songs picked by mood and language. */
 import { $, $$, esc, icon, screen, header, onPage, skeleton } from '../ui.js';
-import { settings, saveSettings, todayMood, read, write, favourites, toggleFavourite, history } from '../store.js';
+import { settings, saveSettings, todayMood, favourites, toggleFavourite, history } from '../store.js';
 import { mood, moodChips, selectChip, MOODS } from '../moods.js';
-import { request } from '../api.js';
 import * as player from '../player.js';
-import { searchSongs, toTrack } from '../songs.js';
+import { searchSongs } from '../songs.js';
 import { micButton } from '../voice.js';
+import { recommend, forYou, journey, GOALS } from '../recommend.js';
 import { MUSIC_LANGS } from './profile.js';
 
 const el = screen('music', `${header('Your soundtrack')}
@@ -48,6 +48,14 @@ const el = screen('music', `${header('Your soundtrack')}
     </div>
 
     <div id="music-main">
+      <div class="card journey">
+        <h2 class="sec-h">Mood journey</h2>
+        <p class="fine" id="journey-from"></p>
+        <div class="journey-goals" role="group" aria-label="Where do you want to go?">
+          ${Object.entries(GOALS).map(([k, v]) => `<button type="button" class="chip" data-goal="${k}">${v}</button>`).join('')}
+        </div>
+        <p class="fine" id="journey-status" role="status"></p>
+      </div>
       <h2 class="sec-h">Mood</h2>
       ${moodChips('neutral', 'Music mood')}
       <label class="setting"><span>Language</span>
@@ -55,6 +63,7 @@ const el = screen('music', `${header('Your soundtrack')}
       </label>
       <div class="list-head"><span id="list-label" role="status"></span><button class="text-btn" id="refresh">${icon('refresh')}New picks</button></div>
       <div id="songs"></div>
+      <button class="btn btn-secondary" id="more-songs" hidden>${icon('add')}More songs</button>
     </div>
     <div id="music-search" hidden><div id="search-songs"><p class="error-box">Search for any song or singer above, then tap a result to play it.</p></div></div>
     <div id="music-queue" hidden></div>
@@ -62,7 +71,6 @@ const el = screen('music', `${header('Your soundtrack')}
     <div id="music-history" hidden></div>
   </div>`);
 
-const CACHE_MS = 6 * 60 * 60 * 1000;
 let selected = 'neutral', songs = [], asked = 0;
 let results = [], searched = 0;
 
@@ -110,34 +118,68 @@ function renderSongs() {
     : '<p class="error-box">No songs found for this choice. Try another mood or language.</p>';
 }
 
+let page = 0;
 async function load(force = false) {
-  const lang = settings().musicLang, key = `${selected}:${lang}`, mine = ++asked;
-  const cache = read('cache_music', {});
-  const label = $('#list-label', el);
-  let data = !force && cache[key] && Date.now() - cache[key].at < CACHE_MS ? cache[key].data : null;
-  if (!data) {
-    label.textContent = '';
-    $('#songs', el).innerHTML = skeleton('Finding songs… a sleeping server can take a minute');
-    try {
-      const raw = await (await request(`/api/music/recommend?emotion=${mood(selected).music}&language=${lang}&max=12`)).json();
-      data = {
-        language: raw.language || lang,
-        tracks: (raw.tracks || []).map(toTrack).filter(t => t.videoId),
-      };
-      if (data.tracks.length) write('cache_music', { ...cache, [key]: { at: Date.now(), data } });
-    } catch (err) {
-      if (mine !== asked) return;
-      songs = [];
-      $('#songs', el).innerHTML = `<div class="error-box" role="alert">${esc(err.message)}<br/><button class="btn btn-secondary btn-sm" id="retry">Try again</button></div>`;
-      $('#retry', el).addEventListener('click', () => load(true));
-      return;
-    }
+  const lang = settings().musicLang, mine = ++asked;
+  const label = $('#list-label', el), more = $('#more-songs', el);
+  page = 0;
+  more.hidden = true;
+  label.textContent = '';
+  $('#songs', el).innerHTML = skeleton('Finding songs… a sleeping server can take a minute');
+  let data;
+  try {
+    data = await recommend(selected, lang, { fresh: force });
+  } catch (err) {
+    if (mine !== asked) return;
+    songs = [];
+    $('#songs', el).innerHTML = `<div class="error-box" role="alert">${esc(err.message)}<br/><button class="btn btn-secondary btn-sm" id="retry">Try again</button></div>`;
+    $('#retry', el).addEventListener('click', () => load(true));
+    return;
   }
   if (mine !== asked) return; // a newer choice was made while this one loaded
-  songs = data.tracks;
+  songs = forYou(data.tracks);
   const used = MUSIC_LANGS[data.language] || data.language;
   label.textContent = data.language === lang ? `${songs.length} songs · ${used}` : `No ${MUSIC_LANGS[lang]} list for this mood. Showing ${used}.`;
+  more.hidden = !songs.length;
   renderSongs();
+}
+
+async function loadMore() {
+  const btn = $('#more-songs', el), mine = asked;
+  btn.disabled = true;
+  try {
+    const data = await recommend(selected, settings().musicLang, { page: ++page });
+    if (mine !== asked) return;
+    const have = new Set(songs.map(t => t.videoId));
+    const added = forYou(data.tracks).filter(t => !have.has(t.videoId));
+    songs = [...songs, ...added];
+    $('#list-label', el).textContent = `${songs.length} songs · ${MUSIC_LANGS[data.language] || data.language}`;
+    renderSongs();
+    if (!added.length) window.toast('No new songs this time.');
+    btn.hidden = page >= 2;
+  } catch (err) {
+    page--;
+    window.toast(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function startJourney(goal, button) {
+  const from = todayMood()?.mood || 'neutral', out = $('#journey-status', el);
+  $$('[data-goal]', el).forEach(b => { b.disabled = true; b.classList.toggle('on', b === button); });
+  out.textContent = 'Building your journey…';
+  try {
+    const list = await journey(from, goal, settings().musicLang);
+    if (!list.length) throw new Error('No songs found for this journey. Try another language.');
+    if (!$('#page-music').classList.contains('active')) return;
+    player.play(list, 0);
+    out.textContent = `${list.length} songs queued: from ${mood(from).label.toLowerCase()} towards ${GOALS[goal].replace(/^(Feel|Get) /, '').toLowerCase()}. See the Queue tab.`;
+  } catch (err) {
+    out.textContent = err.message;
+  } finally {
+    $$('[data-goal]', el).forEach(b => { b.disabled = false; });
+  }
 }
 
 function renderResults() {
@@ -226,6 +268,8 @@ $('#music-queue', el).addEventListener('click', e => {
   else if (e.target.closest('[data-play]')) player.jump(i);
 });
 $('#refresh', el).addEventListener('click', () => load(true));
+$('#more-songs', el).addEventListener('click', loadMore);
+$$('[data-goal]', el).forEach(b => b.addEventListener('click', () => startJourney(b.dataset.goal, b)));
 $('#music-lang', el).addEventListener('change', e => { saveSettings({ musicLang: e.target.value }); load(); });
 $$('.mood-pick .chip', el).forEach(b => b.addEventListener('click', () => {
   selected = b.dataset.mood;
@@ -263,6 +307,7 @@ onPage('music', () => {
     selectChip($('.mood-pick', el), $(`[data-mood="${selected}"]`, el));
   }
   $('#music-lang', el).value = settings().musicLang;
+  $('#journey-from', el).textContent = `Starts from how you feel (${todayMood() ? mood(todayMood().mood).label.toLowerCase() : 'not checked in yet'}) and moves you, song by song. Where to?`;
   load();
   renderNow();
 }, () => {

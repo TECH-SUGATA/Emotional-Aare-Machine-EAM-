@@ -125,31 +125,69 @@ async function ytSearch(query, maxResults = 6) {
   return items;
 }
 
-/* ── GET /api/music/recommend ── */
+/* Words that describe each mood on YouTube. With the language name they work for every language,
+   including ones that have no hand-picked list above. */
+const MOOD_QUERIES = {
+  happy:     ['happy', 'feel good', 'cheerful dance'],
+  sad:       ['sad emotional', 'heartbreak', 'soulful comforting'],
+  angry:     ['powerful motivational', 'high energy rock', 'workout anthem'],
+  fearful:   ['calming peaceful', 'soothing relaxing', 'devotional peaceful'],
+  anxious:   ['calming peaceful', 'soothing relaxing', 'stress relief'],
+  disgusted: ['refreshing upbeat', 'feel good', 'positive vibes'],
+  surprised: ['party hits', 'trending upbeat', 'fun dance'],
+  neutral:   ['chill', 'easy listening', 'popular melodious'],
+  calm:      ['calm soft', 'peaceful acoustic', 'lofi relaxing'],
+  energetic: ['energetic dance', 'party workout', 'upbeat hits'],
+  romantic:  ['romantic love', 'love melodies', 'romantic duet'],
+  focused:   ['focus instrumental', 'study lofi', 'concentration'],
+};
+const LANG_WORDS = { hindi: 'hindi', english: 'english', bengali: 'bengali', punjabi: 'punjabi', tamil: 'tamil', telugu: 'telugu', instrumental: 'instrumental' };
+
+/* Video lengths, to leave out short clips and hour-long mixes. One cheap call for up to 50 videos. */
+const lengths = new Map();
+async function songLength(tracks) {
+  const unknown = tracks.map(t => t.id).filter(id => !lengths.has(id)).slice(0, 50);
+  if (unknown.length) {
+    try {
+      const { data } = await axios.get(`${YT_BASE}/videos`, {
+        params: { part: 'contentDetails', id: unknown.join(','), key: process.env.YOUTUBE_API_KEY }, timeout: 8000,
+      });
+      for (const v of data.items || []) {
+        const [, h = 0, m = 0, sec = 0] = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(v.contentDetails?.duration || '') || [];
+        if (lengths.size >= 5000) lengths.delete(lengths.keys().next().value);
+        lengths.set(v.id, h * 3600 + m * 60 + +sec);
+      }
+    } catch (err) {
+      console.error('[Music length check]', err.message); // the list is still usable without it
+    }
+  }
+  return tracks.filter(t => { const n = lengths.get(t.id); return !n || (n >= 90 && n <= 720); });
+}
+
+/* ── GET /api/music/recommend ──
+   page=0,1,2 gives different songs. short=1 uses a single search (for mood journeys). */
 router.get('/recommend', async (req, res) => {
-  const { emotion = 'neutral', language = 'hindi', max = 12 } = req.query;
+  const emotion = String(req.query.emotion || 'neutral').toLowerCase();
+  const asked = String(req.query.language || 'hindi').toLowerCase();
+  const language = LANG_WORDS[asked] ? asked : 'hindi';
+  const page = Math.min(Math.max(parseInt(req.query.page, 10) || 0, 0), 2);
+  const words = MOOD_QUERIES[emotion] || MOOD_QUERIES.neutral;
+  const lang = LANG_WORDS[language];
 
-  const playlist = EMOTION_PLAYLISTS[emotion.toLowerCase()] || EMOTION_PLAYLISTS.neutral;
-  const lang     = language.toLowerCase();
-  const usedLang = playlist[lang] ? lang : (playlist.hindi ? 'hindi' : Object.keys(playlist)[0]);
-  const queries  = playlist[usedLang] || [];
-  const limit    = Math.min(Math.max(parseInt(max, 10) || 12, 1), 12);
-
-  if (!queries.length) {
-    return res.json({ tracks: [], emotion, language, message: 'No curated tracks for this combination' });
+  let queries = [`${words[page]} ${lang} songs`];
+  if (!req.query.short) {
+    queries.push(`best ${words[(page + 1) % 3]} ${lang} music`);
+    const picked = EMOTION_PLAYLISTS[emotion]?.[language];
+    if (picked?.length) queries.push(picked[(Math.floor(Date.now() / CACHE_MS) + page) % picked.length]); // changes daily
   }
 
-  const sample = [...queries].sort(()=>Math.random()-.5).slice(0, 4);
-
   try {
-    const results = await Promise.allSettled(sample.map(q => ytSearch(q, 3)));
-
-    const tracks = results
-      .filter(r => r.status === 'fulfilled')
-      .flatMap(r => r.value)
-      .filter((v, i, a) => v.id && a.findIndex(t => t.id === v.id) === i)
-      .map(t => ({ ...t, language: usedLang }))
-      .slice(0, limit);
+    const results = await Promise.allSettled(queries.map(q => ytSearch(q, 12)));
+    // take one from each search in turn, so the list is varied from the top
+    const lists = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+    const mixed = Array.from({ length: 12 }, (_, i) => lists.map(l => l[i])).flat()
+      .filter(Boolean).filter((v, i, a) => v.id && a.findIndex(t => t.id === v.id) === i);
+    const tracks = (await songLength(mixed)).slice(0, 30).map(t => ({ ...t, language }));
 
     const failed = results.find(r => r.status === 'rejected');
     if (!tracks.length && failed) {
@@ -159,10 +197,10 @@ router.get('/recommend', async (req, res) => {
       return res.status(quota ? 429 : 502).json({ error: quota ? 'Daily song search limit reached' : 'Song search failed' });
     }
 
-    res.json({ emotion, language: usedLang, languageLabel: LANG_LABELS[usedLang] || usedLang, tracks, totalFound: tracks.length });
+    res.json({ emotion, language, languageLabel: LANG_LABELS[language], page, tracks, totalFound: tracks.length });
   } catch (err) {
     console.error('[Music recommend error]', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Song search failed' });
   }
 });
 

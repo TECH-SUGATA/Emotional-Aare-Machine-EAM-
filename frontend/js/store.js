@@ -2,7 +2,7 @@
    When someone is signed in, their data is kept under "eam_u_<account id>_" so accounts never mix. */
 const DEFAULTS = { name: '', theme: 'aether', musicLang: 'hindi', chatLang: 'english', textSize: 'normal', reduceMotion: false, en1: true };
 
-const PERSONAL = ['settings', 'moods', 'journal', 'checkins', 'favs', 'history', 'deleted', 'sync'];
+const PERSONAL = ['settings', 'moods', 'journal', 'checkins', 'favs', 'history', 'deleted', 'sync', 'face'];
 
 /* Who is signed in. "Keep me signed in" off means this tab only (sessionStorage). */
 function loadAccount() {

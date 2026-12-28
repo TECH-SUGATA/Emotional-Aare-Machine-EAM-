@@ -2,6 +2,7 @@
 import { $, $$, icon, screen, header, onPage } from '../ui.js';
 import { moods, dayKey, daysAgo } from '../store.js';
 import { MOODS, mood } from '../moods.js';
+import { shareWeek } from '../card.js';
 
 const el = screen('insights', `${header('Mood charts')}
   <div class="inner">
@@ -11,7 +12,10 @@ const el = screen('insights', `${header('Mood charts')}
     </div>
     <div id="chart"></div>
     <div id="patterns"></div>
+    <button class="btn btn-primary" id="share-week">${icon('ios_share')}Share my week</button>
+    <p class="fine">Makes a picture of your last 7 days. Nothing is shared unless you choose where to send it.</p>
   </div>`);
+$('#share-week', el).addEventListener('click', () => shareWeek());
 
 let range = 7;
 

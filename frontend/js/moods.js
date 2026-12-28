@@ -11,10 +11,12 @@ export const MOODS = {
   angry: { label: 'Angry', emoji: '😠', color: '#ff4d6d', music: 'angry' },
   disgusted: { label: 'Uneasy', emoji: '😖', color: '#84cc16', music: 'disgusted' },
 };
+/* "Focused" is a music goal only, not a mood to check in with. */
+const MUSIC_ONLY = { focused: { label: 'Focused', emoji: '🎯', color: '#22d3ee', music: 'focused' } };
 
 /* face-api calls it "fearful"; the app calls it "anxious". */
 export const fromFace = name => (name === 'fearful' ? 'anxious' : name);
-export const mood = key => MOODS[fromFace(key)] || MOODS.neutral;
+export const mood = key => MOODS[fromFace(key)] || MUSIC_ONLY[key] || MOODS.neutral;
 
 export const moodChips = (selected, group = 'Mood') => `
   <div class="mood-pick" role="group" aria-label="${group}">

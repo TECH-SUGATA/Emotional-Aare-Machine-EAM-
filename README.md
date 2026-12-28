@@ -21,6 +21,8 @@
 - AI chat (Gemini) in Hindi, English, Hinglish or Bengali, with suggested replies and crisis help
 - Song recommendations by mood and language, played with the YouTube player
 - Search any song or singer and play it
+- Mood journey: a playlist that moves from how you feel to how you want to feel
+- Scan that can learn your relaxed face, and a shareable weekly mood card
 - Ask the chat for songs and play them with one tap
 - Play, pause, next, previous, shuffle, repeat, queue, favourites and history
 - Optional energy level and reasons after a check-in, ideas that may help, and simple patterns

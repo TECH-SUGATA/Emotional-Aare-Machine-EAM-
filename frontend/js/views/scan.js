@@ -1,6 +1,6 @@
 /* Live expression scan (on device) and manual mood choice. */
 import { $, $$, icon, screen, header, onPage } from '../ui.js';
-import { addMood, streak, moods } from '../store.js';
+import { addMood, streak, moods, read, write } from '../store.js';
 import { followUp } from '../checkin.js';
 import { MOODS, fromFace, mood, moodChips, selectChip } from '../moods.js';
 
@@ -17,6 +17,7 @@ const el = screen('scan', `${header('Mood scan')}
       </div>
     </div>
     <p class="scan-status" id="scan-status" role="status">Camera is off</p>
+    <div class="scan-progress" id="scan-progress" aria-hidden="true" hidden><i></i></div>
     <button class="btn btn-primary" id="cam-toggle">${icon('videocam')}<span>Start camera</span></button>
     <button class="btn btn-secondary" id="photo-pick">${icon('photo_camera')}<span>Read a photo</span></button>
     <input type="file" id="photo-file" accept="image/*" hidden/>
@@ -25,10 +26,18 @@ const el = screen('scan', `${header('Mood scan')}
     <div class="card result" id="result" hidden>
       <p class="fine">Your expression looks</p>
       <p class="result-name" id="result-name"></p>
+      <p class="quality" id="quality"></p>
       <p class="result-note" id="result-note"></p>
       <div id="result-bars"></div>
       <button class="btn btn-secondary" id="use-face">${icon('check')}<span>Save this mood</span></button>
       <p class="fine">A guess from facial expression only. You know best how you feel.</p>
+    </div>
+
+    <div class="card calib">
+      <h2 class="sec-h">Make it fit your face</h2>
+      <p id="calib-text"></p>
+      <button class="btn btn-secondary btn-sm" id="calib-start">${icon('tune')}<span>Learn my relaxed face</span></button>
+      <button class="btn btn-ghost btn-sm" id="calib-reset" hidden>Forget it</button>
     </div>
 
     <h2 class="sec-h">Or choose how you feel</h2>
@@ -42,6 +51,50 @@ const el = screen('scan', `${header('Mood scan')}
 const video = $('#scan-video', el);
 const status = text => { $('#scan-status', el).textContent = text; };
 let stream = null, timer = null, run = 0, frames = [], current = null;
+let learning = null; // frames being collected for the relaxed face
+const NEEDED = 15;
+
+/* A face turned far to one side reads badly. The nose should sit roughly between the eyes. */
+function facingCamera(landmarks) {
+  const mid = points => points.reduce((sum, p) => sum + p.x, 0) / points.length;
+  const left = mid(landmarks.getLeftEye()), right = mid(landmarks.getRightEye());
+  const at = (landmarks.getNose()[3].x - left) / (right - left);
+  return at > 0.28 && at < 0.72;
+}
+
+/* Average each expression, leaving out the odd frames at both ends. */
+function steady(list) {
+  return Object.fromEntries(Object.keys(list[0]).map(k => {
+    const values = list.map(f => f[k]).sort((a, b) => a - b);
+    const cut = Math.floor(values.length * 0.15);
+    const kept = values.slice(cut, values.length - cut);
+    return [k, kept.reduce((a, b) => a + b, 0) / kept.length];
+  }));
+}
+
+/* Some faces look a little sad or angry when relaxed. Take that resting amount away. */
+function personal(scores) {
+  const base = read('face', null);
+  if (!base) return scores;
+  const out = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, k === 'neutral' ? Math.max(v, 0.05) : Math.max(0, v - (base[k] || 0))]));
+  const total = Object.values(out).reduce((a, b) => a + b, 0);
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v / total]));
+}
+
+function progress(done) {
+  const bar = $('#scan-progress', el);
+  bar.hidden = done === null;
+  if (done !== null) bar.firstElementChild.style.width = `${Math.round(done * 100)}%`;
+}
+
+function drawCalibration() {
+  const has = !!read('face', null);
+  $('#calib-text', el).textContent = has
+    ? 'Camera scans are adjusted to your relaxed face.'
+    : 'Everyone’s resting face is different. Show a relaxed face for a few seconds and scans will adjust to you. Only numbers are saved, on this device.';
+  $('#calib-start span:last-child', el).textContent = has ? 'Learn it again' : 'Learn my relaxed face';
+  $('#calib-reset', el).hidden = !has;
+}
 
 function loadScript() {
   if (window.faceapi) return Promise.resolve();
@@ -92,6 +145,8 @@ function stop() {
   stream?.getTracks().forEach(t => t.stop());
   stream = null;
   video.srcObject = null;
+  learning = null;
+  progress(null);
   setButton(false);
   status('Camera is off');
 }
@@ -136,23 +191,38 @@ async function detect(myRun) {
       status(brightness(video) < 55 ? 'It is too dark. Turn towards a light.' : 'No face found. Look straight at the camera.');
     } else if (r.detection.box.width < video.videoWidth * 0.14) {
       status('Move a little closer.');
+    } else if (!facingCamera(r.landmarks)) {
+      status('Look straight at the camera.');
+    } else if (learning) {
+      learning.push({ ...r.expressions });
+      progress(learning.length / NEEDED);
+      status('Keep a relaxed, natural face…');
+      if (learning.length >= NEEDED) {
+        write('face', steady(learning));
+        learning = null;
+        frames = [];
+        progress(null);
+        drawCalibration();
+        window.toast('Learned your relaxed face');
+      }
     } else {
-      frames = [...frames, { ...r.expressions }].slice(-10); // average recent frames so the result does not flicker
-      if (frames.length < 4) status(`Reading your expression… ${frames.length} of 4`);
+      frames = [...frames, { ...r.expressions }].slice(-NEEDED); // recent frames only, so it follows changes
+      progress(frames.length < NEEDED ? frames.length / NEEDED : null);
+      if (frames.length < 5) status(`Reading your expression… ${frames.length} of 5`);
       else {
-        show();
-        status(brightness(video) < 55 ? 'Face found. More light would help.' : 'Face found. Hold still for a steady result.');
+        show(personal(steady(frames)));
+        status(brightness(video) < 55 ? 'Face found. More light would help.'
+          : frames.length < NEEDED ? 'Getting clearer. Hold still.' : 'Reading is steady.');
       }
     }
   } catch {
     status('Trouble reading this frame. Retrying…');
   }
-  if (myRun === run) timer = setTimeout(() => detect(myRun), 350);
+  if (myRun === run) timer = setTimeout(() => detect(myRun), 150);
 }
 
-function show() {
-  const avg = Object.keys(frames[0]).map(k => [fromFace(k), frames.reduce((sum, f) => sum + f[k], 0) / frames.length])
-    .sort((a, b) => b[1] - a[1]);
+function show(scores) {
+  const avg = Object.entries(scores).map(([k, v]) => [fromFace(k), v]).sort((a, b) => b[1] - a[1]);
   current = { mood: avg[0][0], confidence: avg[0][1] };
   $('#result', el).hidden = false;
   $('#result-name', el).textContent = `${mood(current.mood).emoji} ${mood(current.mood).label}`;
@@ -160,6 +230,10 @@ function show() {
   $('#result-note', el).textContent = current.confidence < 0.5
     ? `Not very clear: it could also be ${mood(second).label.toLowerCase()}. If this is wrong, choose below.`
     : secondScore > 0.2 ? `With a little ${mood(second).label.toLowerCase()} too.` : 'A fairly clear expression.';
+  const lead = current.confidence - secondScore;
+  const quality = current.confidence >= 0.7 && lead >= 0.4 ? 'Clear reading' : lead >= 0.2 ? 'Fair reading' : 'Unsure reading';
+  $('#quality', el).textContent = quality;
+  $('#quality', el).dataset.level = quality.split(' ')[0].toLowerCase();
   $('#result-bars', el).innerHTML = avg.slice(0, 3).map(([k, v]) => `
     <div class="bar-row"><span>${mood(k).label}</span><i><b style="width:${Math.round(v * 100)}%;background:${mood(k).color}"></b></i><span>${Math.round(v * 100)}%</span></div>`).join('');
 }
@@ -182,8 +256,7 @@ async function readPhoto(file) {
     if (myRun !== run) return;
     if (!faces.length) return status('No face found in this photo. Try a clear, front-facing one.');
     const area = f => f.detection.box.width * f.detection.box.height;
-    frames = [{ ...faces.sort((a, b) => area(b) - area(a))[0].expressions }];
-    show();
+    show({ ...faces.sort((a, b) => area(b) - area(a))[0].expressions });
     status(faces.length > 1 ? 'Several faces found. Showing the biggest one.' : 'Photo read.');
   } catch {
     if (myRun !== run) return;
@@ -208,6 +281,15 @@ $('#photo-file', el).addEventListener('change', e => {
   e.target.value = ''; // the same photo can be chosen again
   if (file) readPhoto(file);
 });
+$('#calib-start', el).addEventListener('click', async () => {
+  if (!stream) await start();
+  if (!stream) return;
+  learning = [];
+  $('#result', el).hidden = true;
+  $('.scanner-wrap', el).scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
+$('#calib-reset', el).addEventListener('click', () => { write('face', null); drawCalibration(); window.toast('Forgotten'); });
+drawCalibration();
 $('#use-face', el).addEventListener('click', () => current && save(current.mood, 'camera', current.confidence));
 $$('.mood-pick .chip', el).forEach(b => b.addEventListener('click', () => {
   selectChip($('.mood-pick', el), b);
@@ -215,5 +297,5 @@ $$('.mood-pick .chip', el).forEach(b => b.addEventListener('click', () => {
 }));
 
 onPage('scan', null, () => { stop(); clearPhoto(); $('#scan-fallback', el).hidden = false; $('#result', el).hidden = true; });
-onPage('scan', () => { $('#saved', el).hidden = true; });
+onPage('scan', () => { $('#saved', el).hidden = true; drawCalibration(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && stream) stop(); });
