@@ -1,12 +1,12 @@
 /* Offline support. App files: network first, cache as backup. Fonts and face model: cache first.
    API calls and YouTube are never cached. No personal data is ever put in these caches. */
-const SHELL = 'eam-shell-v12';
+const SHELL = 'eam-shell-v13';
 const ASSETS = 'eam-assets-v1';
 
 const FILES = [
   './', 'index.html', 'offline.html', 'styles.css', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png',
-  ...['app', 'a11y', 'api', 'auth', 'card', 'checkin', 'config', 'moods', 'player', 'pwa', 'recommend', 'safety', 'shell', 'songs', 'store', 'sync', 'ui', 'voice'].map(n => `js/${n}.js`),
+  ...['app', 'a11y', 'api', 'auth', 'card', 'checkin', 'config', 'deepface', 'moods', 'player', 'pwa', 'recommend', 'safety', 'shell', 'songs', 'store', 'sync', 'ui', 'voice'].map(n => `js/${n}.js`),
   ...['about', 'calm', 'chat', 'home', 'insights', 'journal', 'login', 'music', 'privacy', 'profile', 'scan', 'streak', 'welcome'].map(n => `js/views/${n}.js`),
 ];
 const ASSET_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'www.gstatic.com'];
@@ -74,7 +74,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin === location.origin) {
-    if (!url.pathname.includes('/api/')) event.respondWith(networkFirst(request));
+    if (url.pathname.includes('/models/')) event.respondWith(cacheFirst(request)); // large and unchanging
+    else if (!url.pathname.includes('/api/')) event.respondWith(networkFirst(request));
   } else if (ASSET_HOSTS.includes(url.hostname)) {
     event.respondWith(cacheFirst(request));
   }

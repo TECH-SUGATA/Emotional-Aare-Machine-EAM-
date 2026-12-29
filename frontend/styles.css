@@ -578,3 +578,5 @@ fieldset.themes{grid-template-columns:repeat(3,1fr)}
 .calib{text-align:center;margin-top:14px}
 #more-songs{margin-top:12px}
 #more-songs[hidden]{display:none}
+#scan-photo.mirrored{transform:scaleX(-1)}
+#snap{margin-bottom:10px}

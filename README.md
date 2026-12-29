@@ -23,6 +23,7 @@
 - Search any song or singer and play it
 - Mood journey: a playlist that moves from how you feel to how you want to feel
 - Scan that can learn your relaxed face, and a shareable weekly mood card
+- Take a photo and have it read by two models together, including a detailed expression model ([HSEmotion](https://github.com/av-savchenko/face-emotion-recognition) EfficientNet-B0, Apache-2.0, trained on AffectNet), all on your device
 - Ask the chat for songs and play them with one tap
 - Play, pause, next, previous, shuffle, repeat, queue, favourites and history
 - Optional energy level and reasons after a check-in, ideas that may help, and simple patterns

@@ -2,6 +2,7 @@
 import { $, $$, icon, screen, header, onPage } from '../ui.js';
 import { addMood, streak, moods, read, write } from '../store.js';
 import { followUp } from '../checkin.js';
+import { loadDeep, readDeep } from '../deepface.js';
 import { MOODS, fromFace, mood, moodChips, selectChip } from '../moods.js';
 
 const FACE_SRC = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
@@ -18,10 +19,11 @@ const el = screen('scan', `${header('Mood scan')}
     </div>
     <p class="scan-status" id="scan-status" role="status">Camera is off</p>
     <div class="scan-progress" id="scan-progress" aria-hidden="true" hidden><i></i></div>
-    <button class="btn btn-primary" id="cam-toggle">${icon('videocam')}<span>Start camera</span></button>
-    <button class="btn btn-secondary" id="photo-pick">${icon('photo_camera')}<span>Read a photo</span></button>
+    <button class="btn btn-primary" id="snap">${icon('camera')}<span>Take photo</span></button>
+    <button class="btn btn-secondary" id="cam-toggle">${icon('videocam')}<span>Start camera</span></button>
+    <button class="btn btn-secondary" id="photo-pick">${icon('image')}<span>Read a photo</span></button>
     <input type="file" id="photo-file" accept="image/*" hidden/>
-    <p class="fine">For the best result: face the light, look straight, and keep your whole face in the circle. Photos stay on this device.</p>
+    <p class="fine">For the best result: face the light, look straight, and keep your whole face in the circle. Take photo gives the most careful reading. Photos stay on this device.</p>
 
     <div class="card result" id="result" hidden>
       <p class="fine">Your expression looks</p>
@@ -52,6 +54,7 @@ const video = $('#scan-video', el);
 const status = text => { $('#scan-status', el).textContent = text; };
 let stream = null, timer = null, run = 0, frames = [], current = null;
 let learning = null; // frames being collected for the relaxed face
+let taking = false; // the countdown for "Take photo" is running
 const NEEDED = 15;
 
 /* A face turned far to one side reads badly. The nose should sit roughly between the eyes. */
@@ -90,7 +93,7 @@ function progress(done) {
 function drawCalibration() {
   const has = !!read('face', null);
   $('#calib-text', el).textContent = has
-    ? 'Camera scans are adjusted to your relaxed face.'
+    ? 'The live camera scan is adjusted to your relaxed face.'
     : 'Everyone’s resting face is different. Show a relaxed face for a few seconds and scans will adjust to you. Only numbers are saved, on this device.';
   $('#calib-start span:last-child', el).textContent = has ? 'Learn it again' : 'Learn my relaxed face';
   $('#calib-reset', el).hidden = !has;
@@ -134,7 +137,7 @@ function setButton(on) {
 
 function clearPhoto() {
   const img = $('#scan-photo', el);
-  if (img.src) URL.revokeObjectURL(img.src);
+  if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
   img.removeAttribute('src');
   img.hidden = true;
 }
@@ -146,6 +149,7 @@ function stop() {
   stream = null;
   video.srcObject = null;
   learning = null;
+  taking = false;
   progress(null);
   setButton(false);
   status('Camera is off');
@@ -187,7 +191,8 @@ async function detect(myRun) {
     const r = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.45 }))
       .withFaceLandmarks().withFaceExpressions();
     if (myRun !== run) return;
-    if (!r) {
+    if (taking) { /* the countdown owns the status line */ }
+    else if (!r) {
       status(brightness(video) < 55 ? 'It is too dark. Turn towards a light.' : 'No face found. Look straight at the camera.');
     } else if (r.detection.box.width < video.videoWidth * 0.14) {
       status('Move a little closer.');
@@ -216,7 +221,7 @@ async function detect(myRun) {
       }
     }
   } catch {
-    status('Trouble reading this frame. Retrying…');
+    if (!taking) status('Trouble reading this frame. Retrying…');
   }
   if (myRun === run) timer = setTimeout(() => detect(myRun), 150);
 }
@@ -238,31 +243,116 @@ function show(scores) {
     <div class="bar-row"><span>${mood(k).label}</span><i><b style="width:${Math.round(v * 100)}%;background:${mood(k).color}"></b></i><span>${Math.round(v * 100)}%</span></div>`).join('');
 }
 
+/* A copy no larger than 1024 pixels, so big phone pictures are quick to read. */
+function toCanvas(source, width, height, margin = 0) {
+  const k = Math.min(1, 1024 / (Math.max(width, height) * (1 + 2 * margin)));
+  const c = Object.assign(document.createElement('canvas'), { width: width * k * (1 + 2 * margin), height: height * k * (1 + 2 * margin) });
+  const g = c.getContext('2d');
+  g.fillStyle = '#777';
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(source, width * k * margin, height * k * margin, width * k, height * k);
+  return c;
+}
+
+/* The biggest face in a picture. A very close face is missed unless there is space around it. */
+async function findFace(picture) {
+  for (const margin of [0, 0.8]) {
+    const canvas = toCanvas(picture, picture.width, picture.height, margin);
+    const faces = await faceapi.detectAllFaces(canvas, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.4 })).withFaceLandmarks().withFaceExpressions();
+    const area = f => f.detection.box.width * f.detection.box.height;
+    if (faces.length) return { canvas, count: faces.length, face: faces.sort((a, b) => area(b) - area(a))[0] };
+  }
+  return null;
+}
+
+/* Careful reading of one or more still pictures of the same moment. */
+async function analyse(pictures, myRun) {
+  status('Reading your expression… The first time downloads about 30 MB.');
+  const [sharp] = await Promise.all([loadDeep().then(() => true, () => false), loadModels('ssdMobilenetv1')]);
+  const readings = [];
+  let count = 0;
+  for (const picture of pictures) {
+    const found = await findFace(picture);
+    if (myRun !== run) return;
+    if (!found) continue;
+    count = Math.max(count, found.count);
+    const deep = sharp ? await readDeep(found.canvas, found.face.detection.box).catch(() => null) : null;
+    /* The two models make different mistakes, so a mix reads better than either one alone. */
+    const quick = { ...found.face.expressions };
+    const scores = deep ? Object.fromEntries(Object.keys(quick).map(k => [k, 0.65 * deep[k] + 0.35 * quick[k]])) : quick;
+    readings.push({ scores, deep: !!deep });
+    if (myRun !== run) return;
+  }
+  if (!readings.length) return status('No face found. Face the light, look straight, and try again.');
+  const best = readings.some(r => r.deep) ? readings.filter(r => r.deep) : readings;
+  show(steady(best.map(r => r.scores)));
+  status((count > 1 ? 'Several faces found, showing the biggest. ' : '')
+    + (best[0].deep ? 'Read with the detailed model.' : 'Read with the quick model. Check your internet for the detailed one.'));
+}
+
+function showPicture(src, mirrored) {
+  const img = $('#scan-photo', el);
+  img.src = src;
+  img.classList.toggle('mirrored', mirrored);
+  img.hidden = false;
+  $('#scan-fallback', el).hidden = true;
+  return img;
+}
+
 async function readPhoto(file) {
   stop();
   clearPhoto();
   const myRun = run;
   $('#result', el).hidden = true;
   $('#saved', el).hidden = true;
-  const img = $('#scan-photo', el);
   try {
-    img.src = URL.createObjectURL(file);
+    const img = showPicture(URL.createObjectURL(file), false);
     await img.decode();
-    img.hidden = false;
-    $('#scan-fallback', el).hidden = true;
-    status('Reading the photo (first time takes a moment)…');
-    await loadModels('ssdMobilenetv1');
-    const faces = await faceapi.detectAllFaces(img, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.4 })).withFaceLandmarks().withFaceExpressions();
-    if (myRun !== run) return;
-    if (!faces.length) return status('No face found in this photo. Try a clear, front-facing one.');
-    const area = f => f.detection.box.width * f.detection.box.height;
-    show({ ...faces.sort((a, b) => area(b) - area(a))[0].expressions });
-    status(faces.length > 1 ? 'Several faces found. Showing the biggest one.' : 'Photo read.');
+    await analyse([toCanvas(img, img.naturalWidth, img.naturalHeight)], myRun);
   } catch {
     if (myRun !== run) return;
     clearPhoto();
     $('#scan-fallback', el).hidden = false;
     status('That photo could not be read. Try another one.');
+  }
+}
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/* Count down, take three quick pictures, then study them. */
+async function takePhoto() {
+  const btn = $('#snap', el);
+  btn.disabled = true;
+  $('#saved', el).hidden = true;
+  try {
+    if (!stream) await start();
+    if (!stream) return;
+    let myRun = run;
+    taking = true;
+    learning = null;
+    progress(null);
+    $('#result', el).hidden = true;
+    loadDeep().catch(() => {}); // start downloading during the countdown
+    $('.scanner-wrap', el).scrollIntoView({ block: 'start', behavior: 'smooth' });
+    for (const n of [3, 2, 1]) {
+      status(`Look at the camera… ${n}`);
+      await wait(800);
+      if (myRun !== run) return;
+    }
+    const pictures = [];
+    for (let i = 0; i < 3; i++) {
+      pictures.push(toCanvas(video, video.videoWidth, video.videoHeight));
+      await wait(200);
+      if (myRun !== run) return;
+    }
+    stop();
+    myRun = run;
+    showPicture(pictures[1].toDataURL('image/jpeg', 0.9), true);
+    await analyse(pictures, myRun);
+  } catch {
+    status('The photo could not be read. Try again.');
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -275,6 +365,7 @@ function save(key, source, confidence) {
 }
 
 $('#cam-toggle', el).addEventListener('click', () => (stream ? stop() : start()));
+$('#snap', el).addEventListener('click', takePhoto);
 $('#photo-pick', el).addEventListener('click', () => $('#photo-file', el).click());
 $('#photo-file', el).addEventListener('change', e => {
   const [file] = e.target.files;
