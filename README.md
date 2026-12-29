@@ -1,23 +1,85 @@
+<a id="top"></a>
+
 <div align="center">
 
-<img src="frontend/icons/icon-192.png" alt="" width="96">
+<a href="https://emotional-aware-machine.vercel.app/"><img src="docs/banner.png" alt="EAM Mirror, the Emotional Aware Machine: mood scan, music, chat, journal and calm" width="100%"></a>
 
-# Emotional Aware Machine
+<br>
 
-### EAM Mirror: check in, listen, talk, write and breathe
+<a href="https://emotional-aware-machine.vercel.app/"><img src="https://img.shields.io/badge/Open%20the%20app-14b8a6?style=for-the-badge&logo=vercel&logoColor=white" alt="Open the app"></a> <a href="https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues"><img src="https://img.shields.io/badge/Report%20a%20bug-e5484d?style=for-the-badge&logo=github&logoColor=white" alt="Report a bug"></a> <a href="https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues"><img src="https://img.shields.io/badge/Request%20a%20feature-7c3aed?style=for-the-badge&logo=github&logoColor=white" alt="Request a feature"></a>
 
-A mobile-first mood companion that reads facial expressions on your device,<br>
-finds music for how you feel, and gives you a calm place to talk and reflect.
+<img src="https://img.shields.io/badge/JavaScript-c9a800?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript"> <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js"> <img src="https://img.shields.io/badge/Express-222222?style=flat-square&logo=express&logoColor=white" alt="Express"> <img src="https://img.shields.io/badge/Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini"> <img src="https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white" alt="YouTube"> <img src="https://img.shields.io/badge/Firebase-DD2C00?style=flat-square&logo=firebase&logoColor=white" alt="Firebase"> <img src="https://img.shields.io/badge/Turso-0b7a63?style=flat-square&logo=turso&logoColor=white" alt="Turso"> <img src="https://img.shields.io/badge/ONNX-005CED?style=flat-square&logo=onnx&logoColor=white" alt="ONNX"> <img src="https://img.shields.io/badge/PWA-5A0FC8?style=flat-square&logo=pwa&logoColor=white" alt="PWA"> <img src="https://img.shields.io/badge/MIT_License-555555?style=flat-square&logo=opensourceinitiative&logoColor=white" alt="MIT License">
 
-[![Live App](https://img.shields.io/badge/Live%20App-2dd4bf?style=for-the-badge&logo=vercel&logoColor=white)](https://emotional-aware-machine.vercel.app/) [![Node.js 18+](https://img.shields.io/badge/Node.js%2018+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org) [![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](#-highlights) [![MIT License](https://img.shields.io/badge/MIT%20License-444444?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
-
-**[Open the app](https://emotional-aware-machine.vercel.app/)** &nbsp;•&nbsp; [GitHub Pages](https://tech-sugata.github.io/Emotional-Aare-Machine-EAM-/) &nbsp;•&nbsp; [Report a bug](https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues) &nbsp;•&nbsp; [Request a feature](https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues)
+**[Features](#-features)** · **[Screenshots](#-screenshots)** · **[How it works](#-how-it-works)** · **[Get started](#-quick-start)** · **[API](#-api)** · **[Help](#-troubleshooting)** · **[Developer](#-developer)**
 
 </div>
 
 > [!IMPORTANT]
 > EAM is a wellbeing companion, **not a medical tool**. It does not diagnose or treat anything.
 > In India, **Tele-MANAS (14416)** offers free 24×7 mental health support. In an emergency, call **112**.
+
+## 🌟 Overview
+
+Most mood apps stop at recording how you feel. **EAM Mirror** also helps you do something with it: check in by face or by tap, then hear music that fits, talk it through, write it down or slow your breathing.
+
+| 📱 Mobile first | 🔐 Private by design | 🆓 Free to run | 🇮🇳 Speaks your language |
+| :---: | :---: | :---: | :---: |
+| Installs like an app and opens offline | Faces are read on your device | Built on free tiers | 13 chat languages |
+
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🎭 Mood check-in
+
+- **Take photo** with a 3-2-1 countdown
+- Live scan with reading quality
+- Read a photo from your gallery
+- Learns your relaxed face (live scan)
+- Manual choice, energy and reasons
+
+</td>
+<td width="50%" valign="top">
+
+### 🎵 Music
+
+- Songs by mood and language
+- **Mood journey** towards how you want to feel
+- Voice and text search with filters
+- Queue, shuffle, repeat
+- Favourites and history
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 💬 Chat
+
+- Gemini-powered replies
+- Voice input and suggested replies
+- Song suggestions you can play
+- Crisis help when self-harm is mentioned
+
+</td>
+<td width="50%" valign="top">
+
+### 📈 Reflect and unwind
+
+- Mood journal and daily streak
+- Weekly and monthly charts
+- **Share my week** mood card
+- Breathing and 5-4-3-2-1 grounding
+
+</td>
+</tr>
+</table>
+
+**Also included:** optional login and sync, five themes, text size and reduced motion, data export and delete.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## 📱 Screenshots
 
@@ -26,42 +88,7 @@ finds music for how you feel, and gives you a calm place to talk and reflect.
 <tr><td align="center" width="33%"><img src="docs/screenshots/music.jpg" alt="Music screen" width="250"><br><b>Music</b></td><td align="center" width="33%"><img src="docs/screenshots/calm.jpg" alt="Calm corner screen" width="250"><br><b>Calm corner</b></td><td align="center" width="33%"><img src="docs/screenshots/more.jpg" alt="More menu screen" width="250"><br><b>More menu</b></td></tr>
 </table>
 
-## 📚 Contents
-
-[Highlights](#-highlights) · [How it works](#-how-it-works) · [Tech stack](#-tech-stack) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Deploy](#-deploy) · [Project structure](#-project-structure) · [Privacy](#-privacy) · [Limits](#-limits) · [Developer](#-developer)
-
-## ✨ Highlights
-
-### 🎭 Mood check-in
-- **Take photo:** a 3-2-1 countdown, three quick shots, then a careful reading by two models together
-- **Live scan** with a reading-quality label (Clear, Fair or Unsure)
-- **Read a photo** from your gallery
-- **Learn my relaxed face** to adjust the live scan to you
-- Choose your mood yourself at any time, with optional energy level and reasons
-
-### 🎵 Music
-- Songs by mood and language, with more on request
-- **Mood journey:** a playlist that moves from how you feel towards how you want to feel
-- Search any song or singer, by typing or by voice, with mood and language filters
-- Play, pause, next, previous, shuffle, repeat, queue, favourites and history
-
-### 💬 Chat
-- AI chat powered by Gemini, in 13 languages with English by default
-- Voice input and suggested replies
-- Ask for songs and play them with one tap
-- Crisis help appears if a message mentions self-harm
-
-### 📈 Reflect and unwind
-- Mood journal, daily check-in streak, weekly and monthly charts
-- Simple patterns from your own check-ins
-- **Share my week:** a mood card picture you can save or send
-- Breathing patterns and a 5-4-3-2-1 grounding exercise
-
-### ⚙️ Made to feel like an app
-- Installable, with offline support
-- Optional login (email or Google) and sync between devices
-- Five themes, text size and reduced-motion settings
-- Data export and delete from the Privacy screen
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## 🧠 How it works
 
@@ -91,6 +118,7 @@ flowchart LR
 
 ## 🛠 Tech stack
 
+
 | Layer | Used |
 | --- | --- |
 | Frontend | HTML, CSS, vanilla JavaScript modules, Service Worker, Web Speech API |
@@ -99,6 +127,8 @@ flowchart LR
 | AI and music | Google Gemini, YouTube Data API v3 and IFrame Player |
 | Login and data | Firebase Authentication, Turso (libSQL), `localStorage` |
 | Hosting | Vercel or GitHub Pages (frontend), Render (backend) |
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## ⚡ Quick start
 
@@ -128,7 +158,9 @@ Open http://localhost:3000. The camera and microphone work only on `localhost` o
 > [!CAUTION]
 > Never commit `.env`. The server makes only the `frontend/` folder public.
 
-### Login with Firebase
+<details>
+<summary><b>🔑 Turn on login with Firebase (optional)</b></summary>
+<br>
 
 1. In the [Firebase console](https://console.firebase.google.com), create a project.
 2. Authentication → Sign-in method: enable **Email/Password** and **Google**.
@@ -137,7 +169,11 @@ Open http://localhost:3000. The camera and microphone work only on `localhost` o
 
 The web config is meant to be public. Never commit a service account key.
 
-### Sync with Turso
+</details>
+
+<details>
+<summary><b>☁️ Turn on sync with Turso (optional)</b></summary>
+<br>
 
 Needs login set up first.
 
@@ -147,16 +183,25 @@ Needs login set up first.
 
 Keep the Turso token on the server only. `/api/health` shows `sync: true` when the settings are present.
 
+</details>
+
 ## 🚀 Deploy
 
+<details>
+<summary><b>Backend on Render</b></summary>
+<br>
 
-### Backend on Render
 1. New → **Web Service** → connect this repository (or open your existing service → Settings).
 2. **Root Directory:** `backend` · **Build:** `npm install` · **Start:** `npm start` · free plan.
 3. Environment: `GEMINI_API_KEY`, `YOUTUBE_API_KEY`, `ALLOWED_ORIGINS` (your frontend addresses, comma separated, no trailing slash). For login sync also `FIREBASE_PROJECT_ID`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.
 4. Open `/api/health` on your Render address to check it.
 
-### Frontend on Vercel
+</details>
+
+<details>
+<summary><b>Frontend on Vercel</b></summary>
+<br>
+
 1. Add New → **Project** → import this repository.
 2. **Root Directory:** `frontend` · **Framework Preset:** Other · no build command.
 3. Deploy, then add the Vercel address to `ALLOWED_ORIGINS` on Render and to Firebase's authorised domains.
@@ -166,6 +211,24 @@ If your Render address differs, change it in `frontend/js/api.js`.
 GitHub Pages also still works from the root of `main`.
 
 If you add a new frontend file, list it in `frontend/sw.js`.
+
+</details>
+
+## 🔌 API
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/api/health` | Shows which services are set up |
+| `POST` | `/api/chat` | Chat reply, streamed |
+| `POST` | `/api/chat/suggest` | A short suggestion for a mood |
+| `GET` | `/api/music/recommend?emotion=&language=&page=&short=` | Songs for a mood |
+| `GET` | `/api/music/search?q=` | Search songs |
+| `GET` | `/api/music/languages` | Music languages |
+| `POST` `DELETE` | `/api/sync` | Sync or delete cloud data (sign-in required) |
+
+Requests are rate limited per visitor.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## 📂 Project structure
 
@@ -202,12 +265,70 @@ If you add a new frontend file, list it in `frontend/sw.js`.
 - Chat messages and today's mood go to Google Gemini. On the free tier Google may use them and human reviewers may read them, and users must be 18 or older. Check the [current terms](https://ai.google.dev/gemini-api/terms), including the rules for the UK and Europe, before sharing your app.
 - Music searches go to YouTube. Fonts and the face model load from Google Fonts and jsDelivr.
 
+## 🩺 Troubleshooting
+
+| Problem | Try this |
+| --- | --- |
+| The camera does not start | Allow camera access in the browser's site settings. It needs HTTPS or `localhost`. |
+| The first reply or search is slow | The free server sleeps when idle. Wait up to a minute. |
+| Songs stop loading | The daily YouTube search limit may be used up. Try again the next day. |
+| You still see the old version | Reload twice, or close and reopen the installed app. |
+| Login does not appear | Add your Firebase web config to `frontend/js/config.js`. |
+| Google sign-in fails | Add your site address under Firebase's authorised domains. |
+| The browser reports a CORS error | Add your frontend address to `ALLOWED_ORIGINS`, without a trailing slash. |
+
+## ❓ FAQ
+
+<details>
+<summary><b>Is it free?</b></summary>
+<br>
+
+Yes. Song search and chat use free services with daily limits, so they can pause for the day.
+
+</details>
+
+<details>
+<summary><b>Is my photo saved or uploaded?</b></summary>
+<br>
+
+No. It is read on your device.
+
+</details>
+
+<details>
+<summary><b>Can the mood reading be wrong?</b></summary>
+<br>
+
+Yes. It guesses an expression, not a feeling. You can always choose your mood yourself.
+
+</details>
+
+<details>
+<summary><b>Do I need an account?</b></summary>
+<br>
+
+No. An account is only needed to sync between devices.
+
+</details>
+
+<details>
+<summary><b>Why does music stop when I leave the Music screen?</b></summary>
+<br>
+
+YouTube requires its player to stay visible while it plays.
+
+</details>
+
 ## ⏳ Limits
 
 - The free YouTube API tier allows about 100 searches a day. A new song list or journey can use up to 3. Results are cached.
 - Free backend hosts sleep when idle, so the first request can take a minute.
 - Music pauses when you leave the Music screen, because YouTube's player must stay visible.
 - AI replies, expression readings and the crisis phrase check can all be wrong.
+
+## 🤝 Contributing
+
+Found a problem or have an idea? [Open an issue](https://github.com/TECH-SUGATA/Emotional-Aare-Machine-EAM-/issues). To change the code, fork the repository, create a branch and open a pull request.
 
 ## 👨‍💻 Developer
 
@@ -227,3 +348,5 @@ If this project helped you, **⭐ star it**, fork it or share it.
 ## 📄 License
 
 The code is released under the [MIT License](LICENSE). The detailed expression model is [Apache-2.0](frontend/models/LICENSE-emotion-model.txt); it was trained on the AffectNet research dataset, so check that dataset's terms before any commercial use.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
